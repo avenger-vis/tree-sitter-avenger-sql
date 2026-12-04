@@ -335,6 +335,7 @@
   (create_constant_stmt (path_expr (path . (name_ref) @variable)))
   (cube (path_expr (path . (name_ref) @variable)))
   (declare_stmt (path_expr (path . (name_ref) @variable)))
+  (depth_bound (path_expr (path . (name_ref) @variable)))
   (else_clause (path_expr (path . (name_ref) @variable)))
   (format_clause (path_expr (path . (name_ref) @variable)))
   (frame_bound (path_expr (path . (name_ref) @variable)))
@@ -428,6 +429,7 @@
   "DECLARE"
   "DEFAULT"
   "DEFINE"
+  "DEPTH"
   "DESC"
   "DISTINCT"
   "DROP"
@@ -497,6 +499,7 @@
   "PRIVATE"
   "PUBLIC"
   "RANGE"
+  "RECURSIVE"
   "RENAME"
   "REPEATABLE"
   "REPLACE"

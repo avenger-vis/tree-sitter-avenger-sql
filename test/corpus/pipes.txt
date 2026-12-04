@@ -422,6 +422,165 @@ FROM t |> UNION ALL (FROM u), (FROM v), |> LEFT OUTER INTERSECT DISTINCT BY NAME
                     (identifier)))))))))))
 
 ========================================================================
+Recursive unions, WITH DEPTH, and subpipelines
+========================================================================
+
+FROM t |> RECURSIVE UNION ALL WITH DEPTH AS d MAX most (FROM r |> WHERE n < 3) AS r |> RECURSIVE LEFT UNION DISTINCT BY NAME WITH DEPTH BETWEEN @low AND UNBOUNDED (|> WHERE n < 3 |> SELECT n + 1) |> RECURSIVE UNION ALL STRICT CORRESPONDING WITH DEPTH MAX 5 () |> RECURSIVE UNION ALL WITH DEPTH (FROM r) AS r
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_recursive_union
+        (with_depth
+          (alias
+            (name
+              (identifier)))
+          (depth_max
+            (depth_bound
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))))
+        (paren_query
+          (query
+            (from_clause
+              (table_source
+                (path
+                  (name_ref
+                    (identifier)))))
+            (pipe_where
+              (bin_expr
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))
+                (literal
+                  (integer))))))
+        (alias
+          (name
+            (identifier))))
+      (pipe_recursive_union
+        (set_op_mode)
+        (by_name)
+        (with_depth
+          (depth_between
+            (depth_bound
+              (param_expr
+                (param)))
+            (depth_bound)))
+        (subpipeline
+          (pipe_where
+            (bin_expr
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier))))
+              (literal
+                (integer))))
+          (pipe_select
+            (select_item
+              (bin_expr
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))
+                (literal
+                  (integer)))))))
+      (pipe_recursive_union
+        (corresponding)
+        (with_depth
+          (depth_max
+            (depth_bound
+              (integer))))
+        (subpipeline))
+      (pipe_recursive_union
+        (with_depth)
+        (paren_query
+          (query
+            (from_clause
+              (table_source
+                (path
+                  (name_ref
+                    (identifier)))))))
+        (alias
+          (name
+            (identifier)))))))
+
+========================================================================
+WITH RECURSIVE and the depth of a named query
+========================================================================
+
+FROM t |> WITH RECURSIVE a AS (FROM b), b AS (FROM t |> UNION ALL (FROM b)) WITH DEPTH AS d BETWEEN 1 AND ? |> WITH c AS (FROM t) WITH DEPTH
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_with
+        (named_query
+          (name
+            (identifier))
+          (paren_query
+            (query
+              (from_clause
+                (table_source
+                  (path
+                    (name_ref
+                      (identifier))))))))
+        (named_query
+          (name
+            (identifier))
+          (paren_query
+            (query
+              (from_clause
+                (table_source
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (pipe_set_operation
+                (paren_query
+                  (query
+                    (from_clause
+                      (table_source
+                        (path
+                          (name_ref
+                            (identifier))))))))))
+          (with_depth
+            (alias
+              (name
+                (identifier)))
+            (depth_between
+              (depth_bound
+                (integer))
+              (depth_bound
+                (param_expr))))))
+      (pipe_with
+        (named_query
+          (name
+            (identifier))
+          (paren_query
+            (query
+              (from_clause
+                (table_source
+                  (path
+                    (name_ref
+                      (identifier)))))))
+          (with_depth))))))
+
+========================================================================
 Pipe joins
 ========================================================================
 
