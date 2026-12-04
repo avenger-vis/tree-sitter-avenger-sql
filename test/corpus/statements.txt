@@ -593,6 +593,45 @@ CREATE EXTERNAL TABLE IF NOT EXISTS sales WITH PARTITION COLUMNS OPTIONS (format
                 (string_content)))))))))
 
 ========================================================================
+CREATE RECURSIVE VIEW
+========================================================================
+
+CREATE TEMP RECURSIVE VIEW v AS (FROM t |> UNION ALL (FROM v |> WHERE n < 3))
+
+---
+
+(source_file
+  (script
+    (create_view_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (query
+        (paren_query
+          (query
+            (from_clause
+              (table_source
+                (path
+                  (name_ref
+                    (identifier)))))
+            (pipe_set_operation
+              (paren_query
+                (query
+                  (from_clause
+                    (table_source
+                      (path
+                        (name_ref
+                          (identifier)))))
+                  (pipe_where
+                    (bin_expr
+                      (path_expr
+                        (path
+                          (name_ref
+                            (identifier))))
+                      (literal
+                        (integer)))))))))))))
+
+========================================================================
 CREATE VIEW and SCHEMA
 ========================================================================
 

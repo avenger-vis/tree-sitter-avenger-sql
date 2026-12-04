@@ -23,6 +23,7 @@ export default {
       $.pipe_order_by,
       $.pipe_limit,
       $.pipe_set_operation,
+      $.pipe_recursive_union,
       $.pipe_join,
       $.pipe_call,
       $.pipe_sample,
@@ -85,6 +86,47 @@ export default {
       commaSep1($.paren_query),
     ),
 
+  // `|> RECURSIVE [mode] UNION {ALL | DISTINCT} [BY NAME | CORRESPONDING] [WITH DEPTH ...]
+  // {(query) | (subpipeline)} [AS alias]`: the rows of the input are the base, and the query or
+  // the subpipeline is the recursive term. As in GoogleSQL's grammar, the operator takes
+  // `INTERSECT` and `EXCEPT`, which avenger-sql rejects after it parses them.
+  pipe_recursive_union: $ =>
+    pipe(
+      kw("RECURSIVE"),
+      optional($.set_op_mode),
+      choice(kw("UNION"), kw("INTERSECT"), kw("EXCEPT")),
+      choice(kw("ALL"), kw("DISTINCT")),
+      optional(choice($.by_name, $.corresponding)),
+      optional($.with_depth),
+      choice($.paren_query, $.subpipeline),
+      optional($.alias),
+    ),
+
+  // `(|> operator ...)`: pipe operators without a source, on the rows of the operator that holds
+  // them.
+  subpipeline: $ => seq("(", repeat($._pipe_operator), ")"),
+
+  // `WITH DEPTH [AS alias] [MAX bound | BETWEEN bound AND bound]`. As in GoogleSQL, the alias
+  // takes `AS`.
+  with_depth: $ =>
+    seq(
+      kw("WITH"),
+      kw("DEPTH"),
+      optional(alias($._depth_alias, $.alias)),
+      optional(choice($.depth_max, $.depth_between)),
+    ),
+  _depth_alias: $ => seq(kw("AS"), $.name),
+
+  // `MAX bound`
+  depth_max: $ => seq(kw("MAX"), $.depth_bound),
+
+  // `BETWEEN bound AND bound`
+  depth_between: $ => seq(kw("BETWEEN"), field("lower", $.depth_bound), kw("AND"), field("upper", $.depth_bound)),
+
+  // An integer, a query parameter, or `UNBOUNDED`, as in GoogleSQL, or the name of a variable,
+  // beyond GoogleSQL. A name is no call, since the term's parenthesis can follow it.
+  depth_bound: $ => choice($.integer, $.param_expr, kw("UNBOUNDED"), $.path_expr),
+
   // `|> join_op source [condition]`
   pipe_join: $ => pipe($.join_op, $._source, optional($._join_condition)),
 
@@ -94,8 +136,8 @@ export default {
   // `|> TABLESAMPLE ...`
   pipe_sample: $ => pipe($.sample_clause),
 
-  // `|> WITH name AS (query), ...`
-  pipe_with: $ => pipe(kw("WITH"), commaSep1($.named_query)),
+  // `|> WITH [RECURSIVE] name AS (query) [WITH DEPTH ...], ...`
+  pipe_with: $ => pipe(kw("WITH"), optional(kw("RECURSIVE")), commaSep1($.named_query)),
 
   // `|> PIVOT (...)`, `|> UNPIVOT (...)`, `|> MATCH_RECOGNIZE (...)`
   pipe_pivot: $ => pipe($.pivot_clause),
@@ -186,6 +228,6 @@ export default {
   // `[STRICT] CORRESPONDING [BY (columns)]`
   corresponding: $ => seq(optional(kw("STRICT")), kw("CORRESPONDING"), optional(seq(kw("BY"), $.name_list))),
 
-  // `name AS (query)`
-  named_query: $ => seq($.name, kw("AS"), $.paren_query),
+  // `name AS (query) [WITH DEPTH ...]`
+  named_query: $ => seq($.name, kw("AS"), $.paren_query, optional($.with_depth)),
 };

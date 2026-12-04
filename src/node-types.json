@@ -274,6 +274,10 @@
         "named": true
       },
       {
+        "type": "pipe_recursive_union",
+        "named": true
+      },
+      {
         "type": "pipe_rename",
         "named": true
       },
@@ -1328,6 +1332,70 @@
     }
   },
   {
+    "type": "depth_between",
+    "named": true,
+    "fields": {
+      "lower": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "depth_bound",
+            "named": true
+          }
+        ]
+      },
+      "upper": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "depth_bound",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "depth_bound",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "integer",
+          "named": true
+        },
+        {
+          "type": "param_expr",
+          "named": true
+        },
+        {
+          "type": "path_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "depth_max",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "depth_bound",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "else_clause",
     "named": true,
     "fields": {},
@@ -2302,6 +2370,10 @@
         {
           "type": "paren_query",
           "named": true
+        },
+        {
+          "type": "with_depth",
+          "named": true
         }
       ]
     }
@@ -2928,6 +3000,45 @@
       "types": [
         {
           "type": "pivot_clause",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "pipe_recursive_union",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "alias",
+          "named": true
+        },
+        {
+          "type": "by_name",
+          "named": true
+        },
+        {
+          "type": "corresponding",
+          "named": true
+        },
+        {
+          "type": "paren_query",
+          "named": true
+        },
+        {
+          "type": "set_op_mode",
+          "named": true
+        },
+        {
+          "type": "subpipeline",
+          "named": true
+        },
+        {
+          "type": "with_depth",
           "named": true
         }
       ]
@@ -3651,6 +3762,21 @@
     }
   },
   {
+    "type": "subpipeline",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "_pipe_operator",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "subquery_expr",
     "named": true,
     "fields": {},
@@ -4164,6 +4290,29 @@
     }
   },
   {
+    "type": "with_depth",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "alias",
+          "named": true
+        },
+        {
+          "type": "depth_between",
+          "named": true
+        },
+        {
+          "type": "depth_max",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "with_offset",
     "named": true,
     "fields": {},
@@ -4384,6 +4533,10 @@
   },
   {
     "type": "DEFINE",
+    "named": false
+  },
+  {
+    "type": "DEPTH",
     "named": false
   },
   {
@@ -4668,6 +4821,10 @@
   },
   {
     "type": "RANGE",
+    "named": false
+  },
+  {
+    "type": "RECURSIVE",
     "named": false
   },
   {

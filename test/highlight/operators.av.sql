@@ -40,3 +40,10 @@ FROM t |> MATCH_RECOGNIZE (ORDER BY day MEASURES FIRST(a.x) AS start_ PATTERN (^
 --                                                                                                   ^ operator
 --                                                                                                             ^ variable
 --                                                                                                                         ^ variable
+FROM t |> RECURSIVE UNION ALL WITH DEPTH AS d MAX most (FROM r) AS r
+--        ^ keyword
+--                                 ^ keyword
+--                                          ^ variable
+--                                            ^ keyword
+--                                                ^ variable
+--                                                                 ^ variable

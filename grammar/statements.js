@@ -114,10 +114,11 @@ export default {
       $.options,
     ),
 
-  // `CREATE [OR REPLACE] [TEMP] VIEW [IF NOT EXISTS] name [OPTIONS (...)] AS query`
+  // `CREATE [OR REPLACE] [TEMP] [RECURSIVE] VIEW [IF NOT EXISTS] name [OPTIONS (...)] AS query`
   create_view_stmt: $ =>
     stmt(
       create($),
+      optional(kw("RECURSIVE")),
       kw("VIEW"),
       ifNotExists(),
       field("name", alias($._table_path, $.path)),
