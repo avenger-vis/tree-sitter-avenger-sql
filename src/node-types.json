@@ -3728,6 +3728,10 @@
         {
           "type": "name_ref",
           "named": true
+        },
+        {
+          "type": "options",
+          "named": true
         }
       ]
     }

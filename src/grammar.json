@@ -362,6 +362,18 @@
           {
             "type": "SYMBOL",
             "name": "_expr"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "options"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
