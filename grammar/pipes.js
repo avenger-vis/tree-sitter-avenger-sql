@@ -24,6 +24,7 @@ export default {
       $.pipe_limit,
       $.pipe_set_operation,
       $.pipe_recursive_union,
+      $.pipe_if,
       $.pipe_join,
       $.pipe_call,
       $.pipe_sample,
@@ -101,6 +102,26 @@ export default {
       choice($.paren_query, $.subpipeline),
       optional($.alias),
     ),
+
+  // `|> IF condition THEN (subpipeline) [ELSEIF condition THEN (subpipeline)]...
+  // [ELSE (subpipeline)]`: the branch of the first condition that holds runs on the rows of the
+  // input. As in GoogleSQL's grammar, `ELSE` is optional, which avenger-sql requires after it
+  // parses the operator.
+  pipe_if: $ =>
+    pipe(
+      kw("IF"),
+      field("condition", $._expr),
+      kw("THEN"),
+      $.subpipeline,
+      repeat($.if_else_if),
+      optional($.if_else),
+    ),
+
+  // `ELSEIF condition THEN (subpipeline)`
+  if_else_if: $ => seq(kw("ELSEIF"), field("condition", $._expr), kw("THEN"), $.subpipeline),
+
+  // `ELSE (subpipeline)`
+  if_else: $ => seq(kw("ELSE"), $.subpipeline),
 
   // `(|> operator ...)`: pipe operators without a source, on the rows of the operator that holds
   // them.
