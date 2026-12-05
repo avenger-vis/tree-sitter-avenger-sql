@@ -15,6 +15,11 @@ SET threshold = 20;
 SET (a, b) = (1, 2);
 --   ^ variable
 --      ^ variable
+SET threshold = threshold + 1 OPTIONS (every = 1000, enabled = NOT paused);
+--  ^ variable
+--                            ^ keyword
+--                                     ^ property
+--                                                   ^ property
 CREATE PUBLIC CONSTANT pi = 3.14;
 --                     ^ variable
 CREATE SCHEMA analytics;

@@ -67,8 +67,11 @@ export default {
       optional(seq(kw("DEFAULT"), $._expr)),
     ),
 
-  // `SET name = value`, or `SET (names) = value`
-  set_stmt: $ => stmt(kw("SET"), choice($.name_ref, $.name_list), "=", $._expr),
+  // `SET name = value [OPTIONS (...)]`, or `SET (names) = value [OPTIONS (...)]`. The options are
+  // an extension of GoogleSQL, as in avenger-sql-syntax's SetStmt: they hold the schedule of the
+  // statement, which the analysis checks.
+  set_stmt: $ =>
+    stmt(kw("SET"), choice($.name_ref, $.name_list), "=", $._expr, optional($.options)),
 
   // `CREATE [OR REPLACE] [TEMP] TABLE [IF NOT EXISTS] name [(columns)] [OPTIONS (...)] [AS query]`
   create_table_stmt: $ =>

@@ -237,7 +237,9 @@ SET
 ========================================================================
 
 SET x = 1;
-SET (a, b,) = (1, 2)
+SET (a, b,) = (1, 2);
+SET n = n + 1 OPTIONS (every = 1000, enabled = NOT paused, immediate = TRUE, events = TRUE);
+SET (a, b) = (b, a) OPTIONS (every = 'frame')
 
 ---
 
@@ -258,7 +260,61 @@ SET (a, b,) = (1, 2)
         (literal
           (integer))
         (literal
-          (integer))))))
+          (integer))))
+    (set_stmt
+      (name_ref
+        (identifier))
+      (bin_expr
+        lhs: (path_expr
+          (path
+            (name_ref
+              (identifier))))
+        rhs: (literal
+          (integer)))
+      (options
+        (option_entry
+          (name
+            (identifier))
+          (literal
+            (integer)))
+        (option_entry
+          (name
+            (identifier))
+          (prefix_expr
+            (path_expr
+              (path
+                (name_ref
+                  (identifier))))))
+        (option_entry
+          (name
+            (identifier))
+          (literal))
+        (option_entry
+          (name
+            (identifier))
+          (literal))))
+    (set_stmt
+      (name_list
+        (name_ref
+          (identifier))
+        (name_ref
+          (identifier)))
+      (tuple_expr
+        (path_expr
+          (path
+            (name_ref
+              (identifier))))
+        (path_expr
+          (path
+            (name_ref
+              (identifier)))))
+      (options
+        (option_entry
+          (name
+            (identifier))
+          (literal
+            (string
+              (string_content))))))))
 
 ========================================================================
 CREATE TABLE

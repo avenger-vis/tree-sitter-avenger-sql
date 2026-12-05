@@ -271,7 +271,8 @@ export default {
   aliased_expr: $ => seq($._expr, optional($.alias)),
 
   // A call: `path(arguments) [OVER window]`, a reserved word's call such as `IF(...)`, or a
-  // function that GoogleSQL calls without parentheses, such as `CURRENT_DATE`.
+  // function that GoogleSQL calls with or without parentheses, such as `CURRENT_DATE` and
+  // `CURRENT_DATE()`.
   //
   // A path followed by `(` is always a call, as in avenger-sql-syntax, not a path and a statement
   // in parentheses after it.
@@ -279,7 +280,7 @@ export default {
     choice(
       prec(PREC.postfix, seq($.path, $.arg_list, optional($.over_clause))),
       seq(alias($._reserved_call_path, $.path), $.arg_list, optional($.over_clause)),
-      alias($._bare_call_path, $.path),
+      prec.right(seq(alias($._bare_call_path, $.path), optional($.arg_list))),
     ),
   _reserved_call_path: $ => alias($._reserved_call_name, $.name_ref),
   _reserved_call_name: $ => choice(...RESERVED_CALLS.map(word => kwAsName($, word))),
