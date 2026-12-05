@@ -581,6 +581,147 @@ FROM t |> WITH RECURSIVE a AS (FROM b), b AS (FROM t |> UNION ALL (FROM b)) WITH
           (with_depth))))))
 
 ========================================================================
+Pipe IFs with ELSEIF and ELSE
+========================================================================
+
+FROM t |> IF x = 1 THEN (|> WHERE a) ELSEIF @p THEN () ELSE (|> SELECT b)
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_if
+        (bin_expr
+          (path_expr
+            (path
+              (name_ref
+                (identifier))))
+          (literal
+            (integer)))
+        (subpipeline
+          (pipe_where
+            (path_expr
+              (path
+                (name_ref
+                  (identifier))))))
+        (if_else_if
+          (param_expr
+            (param))
+          (subpipeline))
+        (if_else
+          (subpipeline
+            (pipe_select
+              (select_item
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))))))
+
+========================================================================
+A pipe IF without ELSE, which avenger-sql rejects after it parses it
+========================================================================
+
+FROM t |> IF a THEN ()
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_if
+        (path_expr
+          (path
+            (name_ref
+              (identifier))))
+        (subpipeline)))))
+
+========================================================================
+A nested pipe IF, and the ELSE of a CASE inside a branch
+========================================================================
+
+FROM t |> IF a THEN (|> IF b THEN () ELSE (|> EXTEND CASE WHEN c THEN 1 ELSE 2 END AS k)) ELSE () |> LIMIT 5
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_if
+        (path_expr
+          (path
+            (name_ref
+              (identifier))))
+        (subpipeline
+          (pipe_if
+            (path_expr
+              (path
+                (name_ref
+                  (identifier))))
+            (subpipeline)
+            (if_else
+              (subpipeline
+                (pipe_extend
+                  (select_item
+                    (case_expr
+                      (when_clause
+                        (path_expr
+                          (path
+                            (name_ref
+                              (identifier))))
+                        (literal
+                          (integer)))
+                      (else_clause
+                        (literal
+                          (integer))))
+                    (alias
+                      (name
+                        (identifier)))))))))
+        (if_else
+          (subpipeline)))
+      (pipe_limit
+        (literal
+          (integer))))))
+
+========================================================================
+ELSEIF is a name where the keyword is not valid
+========================================================================
+
+FROM t |> SELECT elseif
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))))))
+
+========================================================================
 Pipe joins
 ========================================================================
 

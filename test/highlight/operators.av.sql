@@ -47,3 +47,9 @@ FROM t |> RECURSIVE UNION ALL WITH DEPTH AS d MAX most (FROM r) AS r
 --                                            ^ keyword
 --                                                ^ variable
 --                                                                 ^ variable
+FROM t |> IF show THEN (|> WHERE x > 0) ELSEIF y THEN () ELSE ()
+--        ^ keyword
+--           ^ variable
+--                                      ^ keyword
+--                                             ^ variable
+--                                                       ^ keyword
