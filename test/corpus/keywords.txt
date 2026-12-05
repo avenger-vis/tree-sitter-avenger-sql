@@ -364,6 +364,46 @@ FROM t |> SELECT current_date, CURRENT_TIMESTAMP, count(*)
               (star_arg))))))))
 
 ========================================================================
+Calls of those functions with parentheses
+========================================================================
+
+FROM t |> SELECT current_date(), CURRENT_TIMESTAMP(), current_date('UTC')
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list)))
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list)))
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (literal
+                  (string
+                    (string_content)))))))))))
+
+========================================================================
 A quoted name is a name
 ========================================================================
 

@@ -2,12 +2,12 @@
   "grammar": "avenger_sql",
   "tree_sitter_cli": "0.27.2",
   "abi_version": 15,
-  "state_count": 4742,
+  "state_count": 4749,
   "large_state_count": 700,
   "symbol_count": 481,
   "token_count": 220,
   "field_count": 25,
-  "parser_bytes": 7291199,
-  "grammar_json_bytes": 349540,
+  "parser_bytes": 7304618,
+  "grammar_json_bytes": 350077,
   "node_types_bytes": 84719
 }
