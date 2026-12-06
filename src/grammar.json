@@ -798,6 +798,18 @@
             "members": [
               {
                 "type": "SYMBOL",
+                "name": "caller_window"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
                 "name": "returns_clause"
               },
               {
@@ -846,6 +858,24 @@
           }
         ]
       }
+    },
+    "caller_window": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[oO][vV][eE][rR]"
+          },
+          "named": false,
+          "value": "OVER"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "name"
+        }
+      ]
     },
     "create_constant_stmt": {
       "type": "PREC_RIGHT",
