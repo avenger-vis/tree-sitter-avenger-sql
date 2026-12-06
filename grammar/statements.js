@@ -181,8 +181,14 @@ export default {
   // `(parameter, ...)`
   param_list: $ => seq("(", commaSep($.parameter), ")"),
 
-  // `name type [NOT AGGREGATE]`
-  parameter: $ => seq($.name, $._param_type, optional(seq(kw("NOT"), kw("AGGREGATE")))),
+  // `name type [DEFAULT value] [NOT AGGREGATE]`
+  parameter: $ =>
+    seq(
+      $.name,
+      $._param_type,
+      optional(seq(kw("DEFAULT"), $._expr)),
+      optional(seq(kw("NOT"), kw("AGGREGATE"))),
+    ),
 
   _param_type: $ => choice($._type, $.any_type, $.any_table, $.table_type),
 

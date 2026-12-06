@@ -287,14 +287,15 @@ export default {
   _bare_call_path: $ => alias($._bare_call_name, $.name_ref),
   _bare_call_name: $ => choice(...BARE_CALLS.map(word => kwAsName($, word))),
 
-  // `([DISTINCT] arguments [{IGNORE | RESPECT} NULLS] [HAVING {MAX | MIN} x] [ORDER BY ...]
-  // [LIMIT n])` of a call, or the arguments of a table function call.
+  // `([DISTINCT] arguments [{IGNORE | RESPECT} NULLS] [WHERE condition] [HAVING {MAX | MIN} x]
+  // [ORDER BY ...] [LIMIT n])` of a call, or the arguments of a table function call.
   arg_list: $ =>
     seq(
       "(",
       optional(kw("DISTINCT")),
       optional(choice(seq($.star_arg, repeat(seq(",", $._argument)), optional(",")), commaSep1($._argument))),
       optional($.null_treatment),
+      optional($.call_where),
       optional($.having_clause),
       optional($.order_by),
       optional($.call_limit),
@@ -322,6 +323,9 @@ export default {
 
   // `{IGNORE | RESPECT} NULLS`
   null_treatment: $ => seq(choice(kw("IGNORE"), kw("RESPECT")), kw("NULLS")),
+
+  // `WHERE condition` of an aggregate call, the condition on the rows that it reads.
+  call_where: $ => seq(kw("WHERE"), $._expr),
 
   // `HAVING {MAX | MIN} expression` of an aggregate call.
   having_clause: $ => seq(kw("HAVING"), choice(kw("MAX"), kw("MIN")), $._expr),
