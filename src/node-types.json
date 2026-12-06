@@ -334,6 +334,10 @@
     "named": true,
     "subtypes": [
       {
+        "type": "group_rows_source",
+        "named": true
+      },
+      {
         "type": "join",
         "named": true
       },
@@ -1752,6 +1756,21 @@
         },
         {
           "type": "order_suffix",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "group_rows_source",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "alias",
           "named": true
         }
       ]

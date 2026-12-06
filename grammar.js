@@ -55,6 +55,7 @@ export default grammar({
     [$.table_source],
     [$.subquery_source],
     [$.unnest_source],
+    [$.group_rows_source],
     [$.tvf_source],
   ],
 
