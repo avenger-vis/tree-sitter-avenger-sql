@@ -30,6 +30,12 @@ CREATE TEMP FUNCTION charts.scale(x FLOAT64, t ANY TYPE) RETURNS FLOAT64 AS (x *
 --                                ^ variable.parameter
 --                                  ^ type.builtin
 --                                           ^ variable.parameter
+CREATE TEMP FUNCTION change(v FLOAT64) OVER w AS (v - LAG(v) OVER w);
+--                   ^ function
+--                          ^ variable.parameter
+--                                     ^ keyword
+--                                          ^ label
+--                                                                ^ label
 CREATE TABLE FUNCTION recent(n INT64) AS FROM t |> LIMIT n;
 --                    ^ function
 --                           ^ variable.parameter

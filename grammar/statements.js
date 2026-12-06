@@ -86,7 +86,7 @@ export default {
     ),
 
   // `CREATE [OR REPLACE] [TEMP] [AGGREGATE | TABLE] FUNCTION [IF NOT EXISTS] name (parameters)
-  // [RETURNS type] [OPTIONS (...)] AS body [OPTIONS (...)]`
+  // [OVER window] [RETURNS type] [OPTIONS (...)] AS body [OPTIONS (...)]`
   create_function_stmt: $ =>
     stmt(
       create($),
@@ -95,9 +95,14 @@ export default {
       ifNotExists(),
       field("name", $.path),
       $.param_list,
+      optional($.caller_window),
       optional($.returns_clause),
       choice(seq($.options, $.function_body), seq($.function_body, optional($.options))),
     ),
+
+  // `OVER name` of a window function: the name by which its body reads the window of a call.
+  // avenger-sql's analysis checks that an aggregate or a table function takes none.
+  caller_window: $ => seq(kw("OVER"), $.name),
 
   // `CREATE {PUBLIC | PRIVATE} CONSTANT name = value`, in a module.
   create_constant_stmt: $ =>

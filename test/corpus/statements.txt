@@ -374,6 +374,68 @@ CREATE OR REPLACE TABLE IF NOT EXISTS my-project.ds.t AS FROM u
                 (identifier)))))))))
 
 ========================================================================
+CREATE FUNCTION of a window function
+========================================================================
+
+CREATE TEMP FUNCTION f(v FLOAT64, k INT64 NOT AGGREGATE) OVER w OPTIONS (mark_window = 'position') AS (v - LAG(v, k) OVER w)
+
+---
+
+(source_file
+  (script
+    (create_function_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))))
+      (caller_window
+        (name
+          (identifier)))
+      (options
+        (option_entry
+          (name
+            (identifier))
+          (literal
+            (string
+              (string_content)))))
+      (function_body
+        (bin_expr
+          lhs: (path_expr
+            (path
+              (name_ref
+                (identifier))))
+          rhs: (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))
+            (over_clause
+              (name_ref
+                (identifier)))))))))
+
+========================================================================
 CREATE FUNCTION
 ========================================================================
 
