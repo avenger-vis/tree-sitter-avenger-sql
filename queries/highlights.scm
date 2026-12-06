@@ -333,6 +333,7 @@
   (between_expr (path_expr (path . (name_ref) @variable)))
   (bin_expr (path_expr (path . (name_ref) @variable)))
   (call_limit (path_expr (path . (name_ref) @variable)))
+  (call_where (path_expr (path . (name_ref) @variable)))
   (case_expr (path_expr (path . (name_ref) @variable)))
   (cast_expr (path_expr (path . (name_ref) @variable)))
   (create_constant_stmt (path_expr (path . (name_ref) @variable)))

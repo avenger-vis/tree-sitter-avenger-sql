@@ -975,6 +975,77 @@ FROM t |> SELECT COUNT(DISTINCT x), COUNT(*), ARRAY_AGG(x IGNORE NULLS ORDER BY 
                       (identifier))))))))))))
 
 ========================================================================
+WHERE modifiers of aggregate calls
+========================================================================
+
+FROM t |> AGGREGATE SUM(x WHERE x > 1), COUNT(* WHERE b), ANY_VALUE(x IGNORE NULLS WHERE b HAVING MAX y)
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_aggregate
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (call_where
+                (bin_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))
+                  (literal
+                    (integer)))))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (star_arg)
+              (call_where
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (null_treatment)
+              (call_where
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (having_clause
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))))))
+
+========================================================================
 Table arguments
 ========================================================================
 

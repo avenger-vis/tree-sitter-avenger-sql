@@ -559,6 +559,10 @@
           "named": true
         },
         {
+          "type": "call_where",
+          "named": true
+        },
+        {
           "type": "having_clause",
           "named": true
         },
@@ -840,6 +844,21 @@
   },
   {
     "type": "call_limit",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "call_where",
     "named": true,
     "fields": {},
     "children": {
