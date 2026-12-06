@@ -13,6 +13,7 @@ export default {
       $.table_source,
       $.subquery_source,
       $.unnest_source,
+      $.group_rows_source,
       $.tvf_source,
       $.paren_join,
       $.join,
@@ -40,6 +41,10 @@ export default {
       optional($._source_alias),
       optional($.with_offset),
     ),
+
+  // `GROUP ROWS [[AS] alias]`: the rows of the group of an aggregate. avenger-sql-syntax checks
+  // where it goes.
+  group_rows_source: $ => seq(kw("GROUP"), kw("ROWS"), optional($._source_alias)),
 
   // A table function call: `[LATERAL] path(arguments) [[AS] alias]`. A table followed by `(` is
   // always a call, as in avenger-sql-syntax, not a table and a statement in parentheses after it.

@@ -556,3 +556,67 @@ FROM t TABLESAMPLE RESERVOIR (5 ROWS PARTITION BY k) WITH WEIGHT AS w REPEATABLE
             (repeatable
               (literal
                 (integer)))))))))
+
+========================================================================
+GROUP ROWS
+========================================================================
+
+FROM t |> AGGREGATE (FROM GROUP ROWS |> AGGREGATE COUNT(*)) AS n,
+  EXISTS(FROM GROUP ROWS AS g |> WHERE g.x > 1) AS e GROUP BY k
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_aggregate
+        (aggregate_item
+          (subquery_expr
+            (paren_query
+              (query
+                (from_clause
+                  (group_rows_source))
+                (pipe_aggregate
+                  (aggregate_item
+                    (call_expr
+                      (path
+                        (name_ref
+                          (identifier)))
+                      (arg_list
+                        (star_arg))))))))
+          (alias
+            (name
+              (identifier))))
+        (aggregate_item
+          (exists_expr
+            (paren_query
+              (query
+                (from_clause
+                  (group_rows_source
+                    (alias
+                      (name
+                        (identifier)))))
+                (pipe_where
+                  (bin_expr
+                    (path_expr
+                      (path
+                        (name_ref
+                          (identifier))
+                        (name_ref
+                          (identifier))))
+                    (literal
+                      (integer)))))))
+          (alias
+            (name
+              (identifier))))
+        (group_by
+          (group_item
+            (path_expr
+              (path
+                (name_ref
+                  (identifier))))))))))

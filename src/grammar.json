@@ -2692,6 +2692,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "group_rows_source"
+        },
+        {
+          "type": "SYMBOL",
           "name": "tvf_source"
         },
         {
@@ -2914,6 +2918,41 @@
             {
               "type": "SYMBOL",
               "name": "with_offset"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "group_rows_source": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[gG][rR][oO][uU][pP]"
+          },
+          "named": false,
+          "value": "GROUP"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[rR][oO][wW][sS]"
+          },
+          "named": false,
+          "value": "ROWS"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_source_alias"
             },
             {
               "type": "BLANK"
@@ -14419,6 +14458,9 @@
     ],
     [
       "unnest_source"
+    ],
+    [
+      "group_rows_source"
     ],
     [
       "tvf_source"
