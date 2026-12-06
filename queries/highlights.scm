@@ -360,6 +360,7 @@
   (on_condition (path_expr (path . (name_ref) @variable)))
   (option_entry (path_expr (path . (name_ref) @variable)))
   (order_key (path_expr (path . (name_ref) @variable)))
+  (parameter (path_expr (path . (name_ref) @variable)))
   (paren_expr (path_expr (path . (name_ref) @variable)))
   (partition_by (path_expr (path . (name_ref) @variable)))
   (pattern_definition (path_expr (path . (name_ref) @variable)))

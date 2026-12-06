@@ -2676,6 +2676,10 @@
       "required": true,
       "types": [
         {
+          "type": "_expr",
+          "named": true
+        },
+        {
           "type": "_param_type",
           "named": true
         },

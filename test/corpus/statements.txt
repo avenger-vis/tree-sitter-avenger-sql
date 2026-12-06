@@ -436,6 +436,52 @@ CREATE TEMP FUNCTION f(v FLOAT64, k INT64 NOT AGGREGATE) OVER w OPTIONS (mark_wi
                 (identifier)))))))))
 
 ========================================================================
+CREATE FUNCTION with parameter defaults
+========================================================================
+
+CREATE TEMP AGGREGATE FUNCTION q(x FLOAT64, p FLOAT64 DEFAULT 0.5 NOT AGGREGATE) AS (PERCENTILE_CONT(x, p))
+
+---
+
+(source_file
+  (script
+    (create_function_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))
+          (literal
+            (float))))
+      (function_body
+        (call_expr
+          (path
+            (name_ref
+              (identifier)))
+          (arg_list
+            (arg
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))
+            (arg
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))))))))
+
+========================================================================
 CREATE FUNCTION
 ========================================================================
 
