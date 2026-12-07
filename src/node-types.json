@@ -2705,6 +2705,10 @@
         {
           "type": "name",
           "named": true
+        },
+        {
+          "type": "options",
+          "named": true
         }
       ]
     }

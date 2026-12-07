@@ -181,13 +181,15 @@ export default {
   // `(parameter, ...)`
   param_list: $ => seq("(", commaSep($.parameter), ")"),
 
-  // `name type [DEFAULT value] [NOT AGGREGATE]`
+  // `name type [DEFAULT value] [NOT AGGREGATE] [OPTIONS (...)]`. avenger-sql's analysis checks
+  // the options, `description` and `values`.
   parameter: $ =>
     seq(
       $.name,
       $._param_type,
       optional(seq(kw("DEFAULT"), $._expr)),
       optional(seq(kw("NOT"), kw("AGGREGATE"))),
+      optional($.options),
     ),
 
   _param_type: $ => choice($._type, $.any_type, $.any_table, $.table_type),

@@ -482,6 +482,60 @@ CREATE TEMP AGGREGATE FUNCTION q(x FLOAT64, p FLOAT64 DEFAULT 0.5 NOT AGGREGATE)
                     (identifier)))))))))))
 
 ========================================================================
+CREATE FUNCTION with parameter options
+========================================================================
+
+CREATE TEMP FUNCTION f(x FLOAT64 OPTIONS (description = 'The value'), o STRING DEFAULT 'zero' NOT AGGREGATE OPTIONS (values = ['zero', 'center'])) AS (x)
+
+---
+
+(source_file
+  (script
+    (create_function_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))
+          (options
+            (option_entry
+              (name
+                (identifier))
+              (literal
+                (string
+                  (string_content))))))
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))
+          (literal
+            (string
+              (string_content)))
+          (options
+            (option_entry
+              (name
+                (identifier))
+              (array_expr
+                (literal
+                  (string
+                    (string_content)))
+                (literal
+                  (string
+                    (string_content))))))))
+      (function_body
+        (path_expr
+          (path
+            (name_ref
+              (identifier))))))))
+
+========================================================================
 CREATE FUNCTION
 ========================================================================
 
