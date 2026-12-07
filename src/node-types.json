@@ -1886,7 +1886,28 @@
   {
     "type": "import_stmt",
     "named": true,
-    "fields": {},
+    "fields": {
+      "all": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": ".*",
+            "named": false
+          }
+        ]
+      },
+      "scope": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "PUBLIC",
+            "named": false
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": true,

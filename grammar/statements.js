@@ -51,8 +51,19 @@ export default {
   // `MODULE path [OPTIONS (...)]`
   module_stmt: $ => stmt(kw("MODULE"), $.path, optional($.options)),
 
-  // `IMPORT MODULE path [AS alias] [OPTIONS (...)]`
-  import_stmt: $ => stmt(kw("IMPORT"), kw("MODULE"), $.path, optional($.alias), optional($.options)),
+  // `IMPORT [PUBLIC] MODULE path[.*] [AS alias] [OPTIONS (...)]`. `PUBLIC` and a path that ends
+  // with `.*`, which imports all of a module's items, are beyond GoogleSQL. avenger-sql-syntax
+  // checks that a `PUBLIC` import is in a module and that a `.*` takes no alias.
+  import_stmt: $ =>
+    stmt(
+      kw("IMPORT"),
+      optional(field("scope", kw("PUBLIC"))),
+      kw("MODULE"),
+      $.path,
+      optional(field("all", ".*")),
+      optional($.alias),
+      optional($.options),
+    ),
 
   // `DECLARE names [type] [OPTIONS (...)] [DEFAULT value]`. The names take no trailing comma,
   // since a type can follow them. After the names, `OPTIONS` is the keyword, not a type's name,
