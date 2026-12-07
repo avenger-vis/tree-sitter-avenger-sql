@@ -151,6 +151,45 @@ IMPORT MODULE stats
           (identifier))))))
 
 ========================================================================
+IMPORT MODULE of all items, and PUBLIC imports
+========================================================================
+
+MODULE charts;
+IMPORT PUBLIC MODULE charts.scales.*;
+IMPORT PUBLIC MODULE charts.units.px AS pixels;
+IMPORT MODULE stats.*
+
+---
+
+(source_file
+  (module
+    (module_stmt
+      (path
+        (name_ref
+          (identifier))))
+    (import_stmt
+      (path
+        (name_ref
+          (identifier))
+        (name_ref
+          (identifier))))
+    (import_stmt
+      (path
+        (name_ref
+          (identifier))
+        (name_ref
+          (identifier))
+        (name_ref
+          (identifier)))
+      (alias
+        (name
+          (identifier))))
+    (import_stmt
+      (path
+        (name_ref
+          (identifier))))))
+
+========================================================================
 DECLARE
 ========================================================================
 
