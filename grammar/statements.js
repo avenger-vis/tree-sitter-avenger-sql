@@ -1,6 +1,6 @@
 // The roots, scripts and modules, and their statements: queries, `IMPORT MODULE`, `DECLARE`,
 // `SET`, `CREATE` of tables, functions, constants, external tables, views, and schemas,
-// `LOAD DATA`, and `ALTER TABLE`. One grammar parses chart scripts, data scripts, and modules, and the language
+// `LOAD DATA`, and `ALTER TABLE` and `ALTER VIEW`. One grammar parses chart scripts, data scripts, and modules, and the language
 // server checks the statements that a file's role holds.
 
 import { commaSep, commaSep1, kw, kwAsName } from "./helpers.js";
@@ -47,6 +47,7 @@ export default {
       $.create_schema_stmt,
       $.load_data_stmt,
       $.alter_table_stmt,
+      $.alter_view_stmt,
     ),
 
   // `MODULE path [OPTIONS (...)]`
@@ -190,6 +191,17 @@ export default {
     stmt(
       kw("ALTER"),
       kw("TABLE"),
+      field("name", alias($._table_path, $.path)),
+      $.alter_column,
+      repeat(seq(",", $.alter_column)),
+    ),
+
+  // `ALTER VIEW name ALTER COLUMN column SET OPTIONS (...), ...`, in a data script, which sets
+  // the options of the columns of a view as `ALTER TABLE` sets those of a table.
+  alter_view_stmt: $ =>
+    stmt(
+      kw("ALTER"),
+      kw("VIEW"),
       field("name", alias($._table_path, $.path)),
       $.alter_column,
       repeat(seq(",", $.alter_column)),

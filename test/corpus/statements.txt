@@ -1205,6 +1205,43 @@ ALTER TABLE sales.daily ALTER COLUMN day SET OPTIONS (description = 'The day'),
             (literal)))))))
 
 ========================================================================
+ALTER VIEW
+========================================================================
+
+ALTER VIEW daily ALTER COLUMN month SET OPTIONS (title = 'Month', axis = axis(grid => FALSE))
+
+---
+
+(source_file
+  (script
+    (alter_view_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (alter_column
+        name: (name_ref
+          (identifier))
+        (options
+          (option_entry
+            (name
+              (identifier))
+            (literal
+              (string
+                (string_content))))
+          (option_entry
+            (name
+              (identifier))
+            (call_expr
+              (path
+                (name_ref
+                  (identifier)))
+              (arg_list
+                (named_arg
+                  name: (name_ref
+                    (identifier))
+                  value: (literal))))))))))
+
+========================================================================
 ALTER TABLE after a query without a semicolon
 ========================================================================
 
