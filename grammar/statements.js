@@ -1,6 +1,6 @@
 // The roots, scripts and modules, and their statements: queries, `IMPORT MODULE`, `DECLARE`,
-// `SET`, `CREATE` of tables, functions, constants, external tables, views, and schemas, and
-// `LOAD DATA`. One grammar parses chart scripts, data scripts, and modules, and the language
+// `SET`, `CREATE` of tables, functions, constants, external tables, views, and schemas,
+// `LOAD DATA`, and `ALTER TABLE`. One grammar parses chart scripts, data scripts, and modules, and the language
 // server checks the statements that a file's role holds.
 
 import { commaSep, commaSep1, kw, kwAsName } from "./helpers.js";
@@ -46,6 +46,7 @@ export default {
       $.create_view_stmt,
       $.create_schema_stmt,
       $.load_data_stmt,
+      $.alter_table_stmt,
     ),
 
   // `MODULE path [OPTIONS (...)]`
@@ -115,9 +116,10 @@ export default {
   // avenger-sql's analysis checks that an aggregate or a table function takes none.
   caller_window: $ => seq(kw("OVER"), $.name),
 
-  // `CREATE {PUBLIC | PRIVATE} CONSTANT name = value`, in a module.
+  // `CREATE {PUBLIC | PRIVATE} CONSTANT name = value [OPTIONS (...)]`, in a module. The options
+  // are beyond GoogleSQL.
   create_constant_stmt: $ =>
-    stmt(create($), kw("CONSTANT"), ifNotExists(), field("name", $.path), "=", $._expr),
+    stmt(create($), kw("CONSTANT"), ifNotExists(), field("name", $.path), "=", $._expr, optional($.options)),
 
   // `CREATE [OR REPLACE] [TEMP] EXTERNAL TABLE [IF NOT EXISTS] name [(columns)]
   // [WITH PARTITION COLUMNS [(columns)]] OPTIONS (...)`
@@ -175,11 +177,26 @@ export default {
   // Right-associative, as the statements are, since it can end one.
   partition_columns: $ => prec.right(seq(kw("WITH"), kw("PARTITION"), kw("COLUMNS"), optional($.column_list))),
 
-  // `(name type [NOT NULL], ...)`
+  // `(name type [NOT NULL] [OPTIONS (...)], ...)`
   column_list: $ => seq("(", commaSep($.column_def), ")"),
 
-  // `name type [NOT NULL]`
-  column_def: $ => seq($.name, $._type, optional(seq(kw("NOT"), kw("NULL")))),
+  // `name type [NOT NULL] [OPTIONS (...)]`
+  column_def: $ => seq($.name, $._type, optional(seq(kw("NOT"), kw("NULL"))), optional($.options)),
+
+  // `ALTER TABLE name ALTER COLUMN column SET OPTIONS (...), ...`, in a data script, the one
+  // action of GoogleSQL's `ALTER TABLE` that avenger-sql takes. Its actions take no trailing
+  // comma.
+  alter_table_stmt: $ =>
+    stmt(
+      kw("ALTER"),
+      kw("TABLE"),
+      field("name", alias($._table_path, $.path)),
+      $.alter_column,
+      repeat(seq(",", $.alter_column)),
+    ),
+
+  // `ALTER COLUMN column SET OPTIONS (...)`
+  alter_column: $ => seq(kw("ALTER"), kw("COLUMN"), field("name", $.name_ref), kw("SET"), $.options),
 
   // `OPTIONS (name = value, ...)`
   options: $ => seq(kw("OPTIONS"), "(", commaSep($.option_entry), ")"),

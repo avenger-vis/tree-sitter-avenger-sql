@@ -1125,3 +1125,174 @@ FROM t declare |> SELECT a import, b load
           (alias
             (name
               (identifier))))))))
+
+========================================================================
+Descriptions of columns
+========================================================================
+
+CREATE TEMP TABLE t (day DATE NOT NULL OPTIONS (description = 'The day'), n INT64 OPTIONS ()) AS FROM u
+
+---
+
+(source_file
+  (script
+    (create_table_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (column_list
+        (column_def
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))
+          (options
+            (option_entry
+              (name
+                (identifier))
+              (literal
+                (string
+                  (string_content))))))
+        (column_def
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))
+          (options)))
+      (query
+        (from_clause
+          (table_source
+            (path
+              (name_ref
+                (identifier)))))))))
+
+========================================================================
+ALTER TABLE
+========================================================================
+
+ALTER TABLE sales.daily ALTER COLUMN day SET OPTIONS (description = 'The day'),
+  ALTER COLUMN total SET OPTIONS (description = NULL)
+
+---
+
+(source_file
+  (script
+    (alter_table_stmt
+      name: (path
+        (name_ref
+          (identifier))
+        (name_ref
+          (identifier)))
+      (alter_column
+        name: (name_ref
+          (identifier))
+        (options
+          (option_entry
+            (name
+              (identifier))
+            (literal
+              (string
+                (string_content))))))
+      (alter_column
+        name: (name_ref
+          (identifier))
+        (options
+          (option_entry
+            (name
+              (identifier))
+            (literal)))))))
+
+========================================================================
+ALTER TABLE after a query without a semicolon
+========================================================================
+
+CREATE TABLE u AS FROM t
+ALTER TABLE u ALTER COLUMN a SET OPTIONS (description = 'A')
+
+---
+
+(source_file
+  (script
+    (create_table_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (query
+        (from_clause
+          (table_source
+            (path
+              (name_ref
+                (identifier)))))))
+    (alter_table_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (alter_column
+        name: (name_ref
+          (identifier))
+        (options
+          (option_entry
+            (name
+              (identifier))
+            (literal
+              (string
+                (string_content)))))))))
+
+========================================================================
+A query aliased alter
+========================================================================
+
+FROM t alter |> SELECT alter.column
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))
+          (alias
+            (name
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier))
+              (name_ref
+                (identifier)))))))))
+
+========================================================================
+Options of constants
+========================================================================
+
+MODULE m;
+CREATE PUBLIC CONSTANT least = 1 OPTIONS (description = 'The least mass')
+
+---
+
+(source_file
+  (module
+    (module_stmt
+      (path
+        (name_ref
+          (identifier))))
+    (create_constant_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (literal
+        (integer))
+      (options
+        (option_entry
+          (name
+            (identifier))
+          (literal
+            (string
+              (string_content))))))))
