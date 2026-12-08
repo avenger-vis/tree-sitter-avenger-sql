@@ -143,6 +143,10 @@
         {
           "type": "SYMBOL",
           "name": "alter_table_stmt"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "alter_view_stmt"
         }
       ]
     },
@@ -2170,6 +2174,66 @@
             },
             "named": false,
             "value": "TABLE"
+          },
+          {
+            "type": "FIELD",
+            "name": "name",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_table_path"
+              },
+              "named": true,
+              "value": "path"
+            }
+          },
+          {
+            "type": "SYMBOL",
+            "name": "alter_column"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": ","
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "alter_column"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "alter_view_stmt": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[aA][lL][tT][eE][rR]"
+            },
+            "named": false,
+            "value": "ALTER"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[vV][iI][eE][wW]"
+            },
+            "named": false,
+            "value": "VIEW"
           },
           {
             "type": "FIELD",

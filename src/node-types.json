@@ -388,6 +388,10 @@
         "named": true
       },
       {
+        "type": "alter_view_stmt",
+        "named": true
+      },
+      {
         "type": "create_constant_stmt",
         "named": true
       },
@@ -549,6 +553,32 @@
   },
   {
     "type": "alter_table_stmt",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "path",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "alter_column",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "alter_view_stmt",
     "named": true,
     "fields": {
       "name": {
