@@ -54,6 +54,10 @@ ALTER TABLE my-project.sales.daily ALTER COLUMN day SET OPTIONS (description = '
 --                                       ^ keyword
 --                                              ^ variable
 --                                                               ^ property
+ALTER VIEW sales.daily ALTER COLUMN month SET OPTIONS (title = 'Month');
+--         ^ type
+--               ^ type
+--                                  ^ variable
 CREATE VIEW recent_sales AS FROM sales;
 --          ^ type
 --                               ^ type
