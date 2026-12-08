@@ -384,6 +384,10 @@
     "named": true,
     "subtypes": [
       {
+        "type": "alter_table_stmt",
+        "named": true
+      },
+      {
         "type": "create_constant_stmt",
         "named": true
       },
@@ -512,6 +516,58 @@
         },
         {
           "type": "alias",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "alter_column",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "name_ref",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "options",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "alter_table_stmt",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "path",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "alter_column",
           "named": true
         }
       ]
@@ -955,6 +1011,10 @@
         {
           "type": "name",
           "named": true
+        },
+        {
+          "type": "options",
+          "named": true
         }
       ]
     }
@@ -1027,11 +1087,15 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
           "type": "_expr",
+          "named": true
+        },
+        {
+          "type": "options",
           "named": true
         }
       ]
@@ -4597,6 +4661,10 @@
     "named": false
   },
   {
+    "type": "ALTER",
+    "named": false
+  },
+  {
     "type": "AND",
     "named": false
   },
@@ -4646,6 +4714,10 @@
   },
   {
     "type": "CAST",
+    "named": false
+  },
+  {
+    "type": "COLUMN",
     "named": false
   },
   {

@@ -65,7 +65,7 @@
 ; take it, and a title whose `syntax` is `'plain'` or `'plain_lines'` is no markup.
 ; generated: the strings of markup and of format patterns of avenger-sql/string-arguments.json, by scripts/sync_injections.mjs
 
-; The first argument of labels.
+; The first argument of labels, readout.
 (call_expr
   (path
     (name_ref) @_function)
@@ -75,8 +75,23 @@
       (literal
         (string
           (string_content) @injection.content))))
-  (#match? @_function "^(?i)(labels)$")
+  (#match? @_function "^(?i)(labels|readout)$")
   (#set! injection.language "avenger-format"))
+
+; The argument `clear_label` of radio.
+(call_expr
+  (path
+    (name_ref) @_function)
+  (arg_list
+    (named_arg
+      name: (name_ref) @_argument
+      value: (literal
+        (string
+          (string_content) @injection.content) @_string)))
+  (#match? @_function "^(?i)(radio)$")
+  (#match? @_argument "^(?i)(clear_label)$")
+  (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
+  (#set! injection.language "avenger-typst"))
 
 ; The argument `credits` (an array) of attribution.
 (call_expr
@@ -94,7 +109,7 @@
   (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
   (#set! injection.language "avenger-typst"))
 
-; The argument `format` of field, labels, mark_geo_text, and 2 more.
+; The argument `format` of field, labels, mark_geo_text, and 3 more.
 (call_expr
   (path
     (name_ref) @_function)
@@ -104,11 +119,11 @@
       value: (literal
         (string
           (string_content) @injection.content))))
-  (#match? @_function "^(?i)(field|labels|mark_geo_text|mark_polar_text|mark_text)$")
+  (#match? @_function "^(?i)(field|labels|mark_geo_text|mark_polar_text|mark_text|readout)$")
   (#match? @_argument "^(?i)(format)$")
   (#set! injection.language "avenger-format"))
 
-; The argument `labels` of axis, facet, graticule, and 2 more.
+; The argument `labels` of axis, checkboxes, facet, and 4 more.
 (call_expr
   (path
     (name_ref) @_function)
@@ -118,11 +133,11 @@
       value: (literal
         (string
           (string_content) @injection.content))))
-  (#match? @_function "^(?i)(axis|facet|graticule|legend|level)$")
+  (#match? @_function "^(?i)(axis|checkboxes|facet|graticule|legend|level|radio)$")
   (#match? @_argument "^(?i)(labels)$")
   (#set! injection.language "avenger-format"))
 
-; The argument `markup` of field, labels.
+; The argument `markup` of field, labels, readout.
 (call_expr
   (path
     (name_ref) @_function)
@@ -132,10 +147,24 @@
       value: (literal
         (string
           (string_content) @injection.content) @_string)))
-  (#match? @_function "^(?i)(field|labels)$")
+  (#match? @_function "^(?i)(field|labels|readout)$")
   (#match? @_argument "^(?i)(markup)$")
   (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
   (#set! injection.language "avenger-typst"))
+
+; The argument `readout` of range_slider, slider.
+(call_expr
+  (path
+    (name_ref) @_function)
+  (arg_list
+    (named_arg
+      name: (name_ref) @_argument
+      value: (literal
+        (string
+          (string_content) @injection.content))))
+  (#match? @_function "^(?i)(range_slider|slider)$")
+  (#match? @_argument "^(?i)(readout)$")
+  (#set! injection.language "avenger-format"))
 
 ; The argument `separator` of attribution.
 (call_expr
@@ -152,7 +181,7 @@
   (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
   (#set! injection.language "avenger-typst"))
 
-; The argument `title` of axis, facet, facet_column, and 35 more.
+; The argument `title` of axis, checkbox, checkboxes, and 40 more.
 (call_expr
   (path
     (name_ref) @_function)
@@ -162,12 +191,12 @@
       value: (literal
         (string
           (string_content) @injection.content) @_string)))
-  (#match? @_function "^(?i)(axis|facet|facet_column|facet_row|facet_wrap|hconcat|hconcat_agg|layer|layer_agg|legend|mark_area|mark_bar|mark_geo_image|mark_geo_line|mark_geo_path|mark_geo_rule|mark_geo_shape|mark_geo_symbol|mark_geo_text|mark_geo_trail|mark_image|mark_line|mark_path|mark_polar_area|mark_polar_bar|mark_polar_line|mark_polar_rect|mark_polar_rule|mark_polar_symbol|mark_polar_text|mark_polar_trail|mark_rect|mark_rule|mark_symbol|mark_text|mark_trail|vconcat|vconcat_agg)$")
+  (#match? @_function "^(?i)(axis|checkbox|checkboxes|facet|facet_column|facet_row|facet_wrap|hconcat|hconcat_agg|layer|layer_agg|legend|mark_area|mark_bar|mark_geo_image|mark_geo_line|mark_geo_path|mark_geo_rule|mark_geo_shape|mark_geo_symbol|mark_geo_text|mark_geo_trail|mark_image|mark_line|mark_path|mark_polar_area|mark_polar_bar|mark_polar_line|mark_polar_rect|mark_polar_rule|mark_polar_symbol|mark_polar_text|mark_polar_trail|mark_rect|mark_rule|mark_symbol|mark_text|mark_trail|radio|range_slider|slider|vconcat|vconcat_agg)$")
   (#match? @_argument "^(?i)(title)$")
   (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
   (#set! injection.language "avenger-typst"))
 
-; The argument `value` of labels.
+; The argument `value` of labels, readout.
 (call_expr
   (path
     (name_ref) @_function)
@@ -177,7 +206,7 @@
       value: (literal
         (string
           (string_content) @injection.content))))
-  (#match? @_function "^(?i)(labels)$")
+  (#match? @_function "^(?i)(labels|readout)$")
   (#match? @_argument "^(?i)(value)$")
   (#set! injection.language "avenger-format"))
 
@@ -204,7 +233,7 @@
   (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
   (#set! injection.language "avenger-typst"))
 
-; The first argument of `subtitle(...)` as the `title` of axis, facet, facet_column, and 35 more.
+; The first argument of `subtitle(...)` as the `title` of axis, checkbox, checkboxes, and 40 more.
 (call_expr
   (path
     (name_ref) @_outer)
@@ -221,7 +250,7 @@
               (string
                 (string_content) @injection.content) @_string))))))
   (#match? @_function "^(?i)(subtitle)$")
-  (#match? @_outer "^(?i)(axis|facet|facet_column|facet_row|facet_wrap|hconcat|hconcat_agg|layer|layer_agg|legend|mark_area|mark_bar|mark_geo_image|mark_geo_line|mark_geo_path|mark_geo_rule|mark_geo_shape|mark_geo_symbol|mark_geo_text|mark_geo_trail|mark_image|mark_line|mark_path|mark_polar_area|mark_polar_bar|mark_polar_line|mark_polar_rect|mark_polar_rule|mark_polar_symbol|mark_polar_text|mark_polar_trail|mark_rect|mark_rule|mark_symbol|mark_text|mark_trail|vconcat|vconcat_agg)$")
+  (#match? @_outer "^(?i)(axis|checkbox|checkboxes|facet|facet_column|facet_row|facet_wrap|hconcat|hconcat_agg|layer|layer_agg|legend|mark_area|mark_bar|mark_geo_image|mark_geo_line|mark_geo_path|mark_geo_rule|mark_geo_shape|mark_geo_symbol|mark_geo_text|mark_geo_trail|mark_image|mark_line|mark_path|mark_polar_area|mark_polar_bar|mark_polar_line|mark_polar_rect|mark_polar_rule|mark_polar_symbol|mark_polar_text|mark_polar_trail|mark_rect|mark_rule|mark_symbol|mark_text|mark_trail|radio|range_slider|slider|vconcat|vconcat_agg)$")
   (#match? @_place "^(?i)(title)$")
   (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
   (#set! injection.language "avenger-typst"))
@@ -250,7 +279,7 @@
   (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
   (#set! injection.language "avenger-typst"))
 
-; The argument `text` of `subtitle(...)` as the `title` of axis, facet, facet_column, and 35 more.
+; The argument `text` of `subtitle(...)` as the `title` of axis, checkbox, checkboxes, and 40 more.
 (call_expr
   (path
     (name_ref) @_outer)
@@ -268,7 +297,7 @@
                 (string_content) @injection.content) @_string))))))
   (#match? @_function "^(?i)(subtitle)$")
   (#match? @_argument "^(?i)(text)$")
-  (#match? @_outer "^(?i)(axis|facet|facet_column|facet_row|facet_wrap|hconcat|hconcat_agg|layer|layer_agg|legend|mark_area|mark_bar|mark_geo_image|mark_geo_line|mark_geo_path|mark_geo_rule|mark_geo_shape|mark_geo_symbol|mark_geo_text|mark_geo_trail|mark_image|mark_line|mark_path|mark_polar_area|mark_polar_bar|mark_polar_line|mark_polar_rect|mark_polar_rule|mark_polar_symbol|mark_polar_text|mark_polar_trail|mark_rect|mark_rule|mark_symbol|mark_text|mark_trail|vconcat|vconcat_agg)$")
+  (#match? @_outer "^(?i)(axis|checkbox|checkboxes|facet|facet_column|facet_row|facet_wrap|hconcat|hconcat_agg|layer|layer_agg|legend|mark_area|mark_bar|mark_geo_image|mark_geo_line|mark_geo_path|mark_geo_rule|mark_geo_shape|mark_geo_symbol|mark_geo_text|mark_geo_trail|mark_image|mark_line|mark_path|mark_polar_area|mark_polar_bar|mark_polar_line|mark_polar_rect|mark_polar_rule|mark_polar_symbol|mark_polar_text|mark_polar_trail|mark_rect|mark_rule|mark_symbol|mark_text|mark_trail|radio|range_slider|slider|vconcat|vconcat_agg)$")
   (#match? @_place "^(?i)(title)$")
   (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
   (#set! injection.language "avenger-typst"))
@@ -387,7 +416,7 @@
   (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
   (#set! injection.language "avenger-typst"))
 
-; The first argument of `title(...)` as the `title` of axis, facet, facet_column, and 35 more, unless it sets syntax => 'plain' or 'plain_lines'.
+; The first argument of `title(...)` as the `title` of axis, checkbox, checkboxes, and 40 more, unless it sets syntax => 'plain' or 'plain_lines'.
 (call_expr
   (path
     (name_ref) @_outer)
@@ -405,7 +434,7 @@
                 (string_content) @injection.content) @_string))) @_args)))
   (#match? @_function "^(?i)(title)$")
   (#not-match? @_args "(?i)\\bsyntax\\s*=>\\s*r?('''|\"\"\"|'|\")(plain|plain_lines)('''|\"\"\"|'|\")")
-  (#match? @_outer "^(?i)(axis|facet|facet_column|facet_row|facet_wrap|hconcat|hconcat_agg|layer|layer_agg|legend|mark_area|mark_bar|mark_geo_image|mark_geo_line|mark_geo_path|mark_geo_rule|mark_geo_shape|mark_geo_symbol|mark_geo_text|mark_geo_trail|mark_image|mark_line|mark_path|mark_polar_area|mark_polar_bar|mark_polar_line|mark_polar_rect|mark_polar_rule|mark_polar_symbol|mark_polar_text|mark_polar_trail|mark_rect|mark_rule|mark_symbol|mark_text|mark_trail|vconcat|vconcat_agg)$")
+  (#match? @_outer "^(?i)(axis|checkbox|checkboxes|facet|facet_column|facet_row|facet_wrap|hconcat|hconcat_agg|layer|layer_agg|legend|mark_area|mark_bar|mark_geo_image|mark_geo_line|mark_geo_path|mark_geo_rule|mark_geo_shape|mark_geo_symbol|mark_geo_text|mark_geo_trail|mark_image|mark_line|mark_path|mark_polar_area|mark_polar_bar|mark_polar_line|mark_polar_rect|mark_polar_rule|mark_polar_symbol|mark_polar_text|mark_polar_trail|mark_rect|mark_rule|mark_symbol|mark_text|mark_trail|radio|range_slider|slider|vconcat|vconcat_agg)$")
   (#match? @_place "^(?i)(title)$")
   (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
   (#set! injection.language "avenger-typst"))
@@ -482,7 +511,7 @@
   (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
   (#set! injection.language "avenger-typst"))
 
-; The arguments `value`, `text`, `subtitle` of `title(...)` as the `title` of axis, facet, facet_column, and 35 more, unless it sets syntax => 'plain' or 'plain_lines'.
+; The arguments `value`, `text`, `subtitle` of `title(...)` as the `title` of axis, checkbox, checkboxes, and 40 more, unless it sets syntax => 'plain' or 'plain_lines'.
 (call_expr
   (path
     (name_ref) @_outer)
@@ -501,7 +530,7 @@
   (#match? @_function "^(?i)(title)$")
   (#match? @_argument "^(?i)(subtitle|text|value)$")
   (#not-match? @_args "(?i)\\bsyntax\\s*=>\\s*r?('''|\"\"\"|'|\")(plain|plain_lines)('''|\"\"\"|'|\")")
-  (#match? @_outer "^(?i)(axis|facet|facet_column|facet_row|facet_wrap|hconcat|hconcat_agg|layer|layer_agg|legend|mark_area|mark_bar|mark_geo_image|mark_geo_line|mark_geo_path|mark_geo_rule|mark_geo_shape|mark_geo_symbol|mark_geo_text|mark_geo_trail|mark_image|mark_line|mark_path|mark_polar_area|mark_polar_bar|mark_polar_line|mark_polar_rect|mark_polar_rule|mark_polar_symbol|mark_polar_text|mark_polar_trail|mark_rect|mark_rule|mark_symbol|mark_text|mark_trail|vconcat|vconcat_agg)$")
+  (#match? @_outer "^(?i)(axis|checkbox|checkboxes|facet|facet_column|facet_row|facet_wrap|hconcat|hconcat_agg|layer|layer_agg|legend|mark_area|mark_bar|mark_geo_image|mark_geo_line|mark_geo_path|mark_geo_rule|mark_geo_shape|mark_geo_symbol|mark_geo_text|mark_geo_trail|mark_image|mark_line|mark_path|mark_polar_area|mark_polar_bar|mark_polar_line|mark_polar_rect|mark_polar_rule|mark_polar_symbol|mark_polar_text|mark_polar_trail|mark_rect|mark_rule|mark_symbol|mark_text|mark_trail|radio|range_slider|slider|vconcat|vconcat_agg)$")
   (#match? @_place "^(?i)(title)$")
   (#not-match? @_string "(?s)^[^rR].*\\\\\\\\")
   (#set! injection.language "avenger-typst"))

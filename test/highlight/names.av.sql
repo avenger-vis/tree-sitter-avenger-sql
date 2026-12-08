@@ -47,6 +47,13 @@ CREATE TABLE my-project.sales.daily (day DATE NOT NULL, total NUMERIC(10, 2)) AS
 --                                       ^ type.builtin
 --                                                      ^ variable
 --                                                            ^ type.builtin
+ALTER TABLE my-project.sales.daily ALTER COLUMN day SET OPTIONS (description = 'The day');
+--                                 ^ keyword
+--          ^ type
+--                           ^ type
+--                                       ^ keyword
+--                                              ^ variable
+--                                                               ^ property
 CREATE VIEW recent_sales AS FROM sales;
 --          ^ type
 --                               ^ type

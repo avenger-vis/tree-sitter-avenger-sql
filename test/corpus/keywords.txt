@@ -185,6 +185,63 @@ FROM t |> SELECT foo(null => 1, true => 2, date => 3, if => 4, select => 5)
                   (integer))))))))))
 
 ========================================================================
+Non-reserved keywords as arguments and as argument names
+========================================================================
+
+FROM t |> SELECT IF(value IS NULL, offset, 1), f(max + 1, value => 2)
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (is_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))))
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (arg
+                (literal
+                  (integer))))))
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (bin_expr
+                  lhs: (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))
+                  rhs: (literal
+                    (integer))))
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (literal
+                  (integer))))))))))
+
+========================================================================
 A reserved word without => is not an argument
 :error
 ========================================================================

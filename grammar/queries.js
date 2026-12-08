@@ -14,8 +14,9 @@ export default {
   // `FROM source`
   from_clause: $ => seq(kw("FROM"), $._source, optional(",")),
 
-  // `[AS] name`. `DECLARE`, `IMPORT`, and `LOAD` start a statement, which needs no `;` before it,
-  // and are a bare alias where a later token rules out the statement.
+  // `[AS] name`. `DECLARE`, `IMPORT`, `LOAD`, and `ALTER` start a statement, which needs no `;`
+  // before it, and are a bare alias where a later token rules out the statement.
   alias: $ => choice(seq(optional(kw("AS")), $.name), alias($._statement_word, $.name)),
-  _statement_word: $ => choice(kwAsName($, "DECLARE"), kwAsName($, "IMPORT"), kwAsName($, "LOAD")),
+  _statement_word: $ =>
+    choice(kwAsName($, "DECLARE"), kwAsName($, "IMPORT"), kwAsName($, "LOAD"), kwAsName($, "ALTER")),
 };
