@@ -1333,3 +1333,185 @@ CREATE PUBLIC CONSTANT least = 1 OPTIONS (description = 'The least mass')
           (literal
             (string
               (string_content))))))))
+
+========================================================================
+Components, with the modes of their parameters and a body
+========================================================================
+
+CREATE TEMP COMPONENT counter(OUT clicks INT64, INOUT brush SELECTION, IN color STRING DEFAULT 'red')
+OPTIONS (description = 'counts clicks')
+BEGIN
+  DECLARE step INT64 DEFAULT 1;
+  SET clicks = clicks + step;
+  FROM one_row |> SELECT clicks;
+END;
+FROM t |> AGGREGATE counter(&n) AS chart
+
+---
+
+(source_file
+  (script
+    (create_component_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))
+          (literal
+            (string
+              (string_content)))))
+      (options
+        (option_entry
+          (name
+            (identifier))
+          (literal
+            (string
+              (string_content)))))
+      (component_body
+        (declare_stmt
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))
+          (literal
+            (integer)))
+        (set_stmt
+          (name_ref
+            (identifier))
+          (bin_expr
+            (path_expr
+              (path
+                (name_ref
+                  (identifier))))
+            (path_expr
+              (path
+                (name_ref
+                  (identifier))))))
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier)))))
+          (pipe_select
+            (select_item
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_aggregate
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))))
+          (alias
+            (name
+              (identifier))))))))
+
+========================================================================
+The words of components as names
+========================================================================
+
+CREATE TEMP FUNCTION f(out INT64, inout ANY TYPE, component STRING, begin INT64) AS (1);
+CREATE PUBLIC COMPONENT component(OUT out INT64, INOUT inout BOOL) BEGIN FROM t |> SELECT out, begin; END
+
+---
+
+(source_file
+  (script
+    (create_function_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (parameter
+          (name
+            (identifier))
+          (any_type))
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))))
+      (function_body
+        (literal
+          (integer))))
+    (create_component_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))))
+      (component_body
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier)))))
+          (pipe_select
+            (select_item
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))
+            (select_item
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))))))))

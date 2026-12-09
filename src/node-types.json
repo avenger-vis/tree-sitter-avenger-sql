@@ -392,6 +392,10 @@
         "named": true
       },
       {
+        "type": "create_component_stmt",
+        "named": true
+      },
+      {
         "type": "create_constant_stmt",
         "named": true
       },
@@ -1076,6 +1080,21 @@
     }
   },
   {
+    "type": "component_body",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "_stmt",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "corresponding",
     "named": true,
     "fields": {},
@@ -1085,6 +1104,62 @@
       "types": [
         {
           "type": "name_list",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "create_component_stmt",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "path",
+            "named": true
+          }
+        ]
+      },
+      "scope": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "PRIVATE",
+            "named": false
+          },
+          {
+            "type": "PUBLIC",
+            "named": false
+          },
+          {
+            "type": "TEMP",
+            "named": false
+          },
+          {
+            "type": "TEMPORARY",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "component_body",
+          "named": true
+        },
+        {
+          "type": "options",
+          "named": true
+        },
+        {
+          "type": "param_list",
           "named": true
         }
       ]
@@ -2825,7 +2900,26 @@
   {
     "type": "parameter",
     "named": true,
-    "fields": {},
+    "fields": {
+      "mode": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "IN",
+            "named": false
+          },
+          {
+            "type": "INOUT",
+            "named": false
+          },
+          {
+            "type": "OUT",
+            "named": false
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": true,
@@ -4740,6 +4834,10 @@
     "named": false
   },
   {
+    "type": "BEGIN",
+    "named": false
+  },
+  {
     "type": "BETWEEN",
     "named": false
   },
@@ -4773,6 +4871,10 @@
   },
   {
     "type": "COLUMNS",
+    "named": false
+  },
+  {
+    "type": "COMPONENT",
     "named": false
   },
   {
@@ -4952,6 +5054,10 @@
     "named": false
   },
   {
+    "type": "INOUT",
+    "named": false
+  },
+  {
     "type": "INTERSECT",
     "named": false
   },
@@ -5069,6 +5175,10 @@
   },
   {
     "type": "ORDER",
+    "named": false
+  },
+  {
+    "type": "OUT",
     "named": false
   },
   {
