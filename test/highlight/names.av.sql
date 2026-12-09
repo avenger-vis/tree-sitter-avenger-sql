@@ -160,3 +160,9 @@ CREATE TABLE FUNCTION f(t TABLE<id INT64>) AS FROM t;
 --                      ^ variable.parameter
 --                              ^ variable
 --                                 ^ type.builtin
+
+-- A component, the modes of its parameters, and its words as names
+CREATE TEMP COMPONENT component(OUT out INT64, INOUT inout BOOL, IN begin INT64)
+BEGIN
+  FROM one_row |> SELECT out, inout, begin;
+END;
