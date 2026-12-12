@@ -1,12 +1,14 @@
 # tree-sitter-avenger-sql
 
-The Tree-sitter grammar of avenger-sql, the subset of GoogleSQL with pipe syntax that avenger's charts are written in. It parses chart scripts and data scripts (`.av.sql`) and modules (`.av.sqlm`) with one grammar.
+This grammar parses Avenger SQL chart scripts and modules. Both use the `.av.sql` extension. A leading `MODULE` statement identifies a module.
+
+A script can import modules and stylesheets. Write local declarations without `TEMP` or `TEMPORARY`. In a module, use `PUBLIC` or `PRIVATE` to control which tables, views and schemas importers can use.
 
 The tree follows avenger-sql-syntax's `sql.ungram`: each named node is a node of `sql.ungram` with the same name in snake case, so `PIPE_SELECT` in the Rust tree is `pipe_select` here. Keywords are anonymous nodes named by their upper-case spelling, such as `"SELECT"`, whatever the case of the text.
 
 This is a tolerant editor parser. A tree without errors does not mean that a script is valid: avenger-sql-syntax and the analysis remain the authority, and the avenger language server reports their errors.
 
-The grammar covers the whole syntax of `sql.ungram`: the statements of chart scripts, data scripts, and modules, every source, join, and pipe operator, `PIVOT`, `UNPIVOT`, `TABLESAMPLE`, `MATCH_RECOGNIZE`, every form of expression with GoogleSQL's operator precedence, and types.
+The grammar covers the whole syntax of `sql.ungram`: the statements of chart scripts and modules, every source, join, and pipe operator, `PIVOT`, `UNPIVOT`, `TABLESAMPLE`, `MATCH_RECOGNIZE`, every form of expression with GoogleSQL's operator precedence, and types.
 
 ## Keywords
 

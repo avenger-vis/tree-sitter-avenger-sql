@@ -1,4 +1,4 @@
-//! The Tree-sitter grammar of avenger-sql: chart scripts, data scripts, and modules, in the
+//! The Tree-sitter grammar of avenger-sql: chart scripts and modules, in the
 //! subset of GoogleSQL that avenger-sql-syntax parses. Its named nodes are the nodes of
 //! avenger-sql-syntax's `sql.ungram`, in snake case.
 //!
