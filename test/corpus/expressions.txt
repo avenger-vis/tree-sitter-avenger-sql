@@ -1284,3 +1284,50 @@ FROM t |> SELECT RANGE<DATE> '[2024-01-01, UNBOUNDED)'
                 (identifier)))
             (string
               (string_content))))))))
+
+========================================================================
+Arguments that mark the target that a call writes
+========================================================================
+
+FROM t |> SELECT slider(&least, a), select(selection => &brush)
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))))))

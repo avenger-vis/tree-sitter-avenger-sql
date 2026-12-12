@@ -1,5 +1,5 @@
 // The roots, scripts and modules, and their statements: queries, `IMPORT MODULE`, `DECLARE`,
-// `SET`, `CREATE` of tables, functions, constants, external tables, views, and schemas,
+// `SET`, `CREATE` of tables, functions, components, constants, external tables, views, and schemas,
 // `LOAD DATA`, and `ALTER TABLE` and `ALTER VIEW`. One grammar parses chart scripts, data scripts, and modules, and the language
 // server checks the statements that a file's role holds.
 
@@ -41,6 +41,7 @@ export default {
       $.set_stmt,
       $.create_table_stmt,
       $.create_function_stmt,
+      $.create_component_stmt,
       $.create_constant_stmt,
       $.create_external_table_stmt,
       $.create_view_stmt,
@@ -112,6 +113,23 @@ export default {
       optional($.returns_clause),
       choice(seq($.options, $.function_body), seq($.function_body, optional($.options))),
     ),
+
+  // `CREATE [OR REPLACE] [TEMP | PUBLIC | PRIVATE] COMPONENT [IF NOT EXISTS] name (parameters)
+  // [OPTIONS (...)] BEGIN statements END`, beyond GoogleSQL. avenger-sql-syntax checks the
+  // statements of the body, and that the last one is a query.
+  create_component_stmt: $ =>
+    stmt(
+      create($),
+      kw("COMPONENT"),
+      ifNotExists(),
+      field("name", $.path),
+      $.param_list,
+      optional($.options),
+      $.component_body,
+    ),
+
+  // `BEGIN statements END`: the body of a component, statements separated by `;`.
+  component_body: $ => seq(kw("BEGIN"), repeat(seq($._stmt, optional(";"))), kw("END")),
 
   // `OVER name` of a window function: the name by which its body reads the window of a call.
   // avenger-sql's analysis checks that an aggregate or a table function takes none.
@@ -221,16 +239,22 @@ export default {
   // `(parameter, ...)`
   param_list: $ => seq("(", commaSep($.parameter), ")"),
 
-  // `name type [DEFAULT value] [NOT AGGREGATE] [OPTIONS (...)]`. avenger-sql's analysis checks
-  // the options, `description` and `values`.
+  // `[IN | OUT | INOUT] name type [DEFAULT value] [NOT AGGREGATE] [OPTIONS (...)]`. The mode
+  // belongs to a component's parameter, as avenger-sql-syntax checks. avenger-sql's analysis
+  // checks the options, `description` and `values`.
   parameter: $ =>
     seq(
-      $.name,
+      optional(field("mode", choice(kw("IN"), kw("OUT"), kw("INOUT")))),
+      choice($.name, alias($._mode_name, $.name)),
       $._param_type,
       optional(seq(kw("DEFAULT"), $._expr)),
       optional(seq(kw("NOT"), kw("AGGREGATE"))),
       optional($.options),
     ),
+
+  // `OUT` and `INOUT` are also the names of parameters, as in `(out INT64)`, where the token
+  // after them rules out a mode.
+  _mode_name: $ => choice(kwAsName($, "OUT"), kwAsName($, "INOUT")),
 
   _param_type: $ => choice($._type, $.any_type, $.any_table, $.table_type),
 
