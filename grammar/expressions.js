@@ -305,8 +305,9 @@ export default {
 
   _argument: $ => choice($.arg, $.named_arg, $.table_arg, $.named_table_arg),
 
-  // A value argument.
-  arg: $ => seq($._expr, optional($.replacement_path)),
+  // A value argument. `&` marks the variable or the selection that the call writes, as the
+  // target of a widget.
+  arg: $ => seq(optional(field("marker", "&")), $._expr, optional($.replacement_path)),
 
   // The field or nested field of a REPLACE_FIELDS replacement.
   replacement_path: $ => seq(kw("AS"), $.path),
@@ -315,7 +316,8 @@ export default {
   // non-reserved keywords other than NAME_KEYWORDS are identifiers here, since no other rule
   // starts an argument with them: a keyword token would read `value` in `f(value)` as a name of
   // an argument, not as a column.
-  named_arg: $ => seq(field("name", alias($._arg_name, $.name_ref)), "=>", field("value", $._expr)),
+  named_arg: $ =>
+    seq(field("name", alias($._arg_name, $.name_ref)), "=>", optional(field("marker", "&")), field("value", $._expr)),
   _arg_name: $ =>
     choice($.identifier, $.quoted_identifier, ...[...RESERVED, ...NAME_KEYWORDS].map(word => kwAsName($, word))),
 

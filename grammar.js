@@ -57,6 +57,8 @@ export default grammar({
     [$.unnest_source],
     [$.group_rows_source],
     [$.tvf_source],
+    // `OUT` or `INOUT` at the start of a parameter is its mode, or its name when a type follows.
+    [$.parameter, $._mode_name],
   ],
 
   supertypes: $ => [
