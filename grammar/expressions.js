@@ -58,6 +58,7 @@ const EXPRESSIONS = [
   "in_expr",
   "like_expr",
   "case_expr",
+  "with_expr",
   "cast_expr",
   "extract_expr",
   "array_expr",
@@ -207,6 +208,11 @@ export default {
 
   // `{ANY | SOME | ALL} (patterns)`
   quantified_patterns: $ => seq(choice(kw("ANY"), kw("SOME"), kw("ALL")), $._in_set),
+
+  // Local names are visible to later bindings and the final expression.
+  with_expr: $ =>
+    seq(kw("WITH"), "(", repeat1(seq($.with_binding, ",")), field("body", $._expr), ")"),
+  with_binding: $ => seq(field("name", $.name), kw("AS"), field("value", $._expr)),
 
   // `CASE [value] WHEN ... THEN ... [ELSE ...] END`
   case_expr: $ =>
