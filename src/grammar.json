@@ -1013,13 +1013,27 @@
             ]
           },
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[cC][oO][mM][pP][oO][nN][eE][nN][tT]"
-            },
-            "named": false,
-            "value": "COMPONENT"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[cC][oO][mM][pP][oO][nN][eE][nN][tT]"
+                },
+                "named": false,
+                "value": "COMPONENT"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[tT][oO][oO][lL]"
+                },
+                "named": false,
+                "value": "TOOL"
+              }
+            ]
           },
           {
             "type": "CHOICE",
@@ -2836,25 +2850,39 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SEQ",
+              "type": "CHOICE",
               "members": [
                 {
                   "type": "ALIAS",
                   "content": {
                     "type": "PATTERN",
-                    "value": "[nN][oO][tT]"
+                    "value": "[cC][oO][lL][uU][mM][nN]"
                   },
                   "named": false,
-                  "value": "NOT"
+                  "value": "COLUMN"
                 },
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[aA][gG][gG][rR][eE][gG][aA][tT][eE]"
-                  },
-                  "named": false,
-                  "value": "AGGREGATE"
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[nN][oO][tT]"
+                      },
+                      "named": false,
+                      "value": "NOT"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[aA][gG][gG][rR][eE][gG][aA][tT][eE]"
+                      },
+                      "named": false,
+                      "value": "AGGREGATE"
+                    }
+                  ]
                 }
               ]
             },
@@ -13939,6 +13967,15 @@
           "content": {
             "type": "PATTERN",
             "value": "[tT][eE][mM][pP][oO][rR][aA][rR][yY]"
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[tT][oO][oO][lL]"
           },
           "named": true,
           "value": "identifier"

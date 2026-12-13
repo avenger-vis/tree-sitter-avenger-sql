@@ -114,13 +114,13 @@ export default {
       choice(seq($.options, $.function_body), seq($.function_body, optional($.options))),
     ),
 
-  // `CREATE [OR REPLACE] [TEMP | PUBLIC | PRIVATE] COMPONENT [IF NOT EXISTS] name (parameters)
+  // `CREATE [OR REPLACE] [TEMP | PUBLIC | PRIVATE] {COMPONENT | TOOL} [IF NOT EXISTS] name (parameters)
   // [OPTIONS (...)] BEGIN statements END`, beyond GoogleSQL. avenger-sql-syntax checks the
   // statements of the body, and that the last one is a query.
   create_component_stmt: $ =>
     stmt(
       create($),
-      kw("COMPONENT"),
+      choice(kw("COMPONENT"), kw("TOOL")),
       ifNotExists(),
       field("name", $.path),
       $.param_list,
@@ -239,7 +239,7 @@ export default {
   // `(parameter, ...)`
   param_list: $ => seq("(", commaSep($.parameter), ")"),
 
-  // `[IN | OUT | INOUT] name type [DEFAULT value] [NOT AGGREGATE] [OPTIONS (...)]`. The mode
+  // `[IN | OUT | INOUT] name type [DEFAULT value] [COLUMN | NOT AGGREGATE] [OPTIONS (...)]`. The mode
   // belongs to a component's parameter, as avenger-sql-syntax checks. avenger-sql's analysis
   // checks the options, `description` and `values`.
   parameter: $ =>
@@ -248,7 +248,7 @@ export default {
       choice($.name, alias($._mode_name, $.name)),
       $._param_type,
       optional(seq(kw("DEFAULT"), $._expr)),
-      optional(seq(kw("NOT"), kw("AGGREGATE"))),
+      optional(choice(kw("COLUMN"), seq(kw("NOT"), kw("AGGREGATE")))),
       optional($.options),
     ),
 
