@@ -1,0 +1,22 @@
+highlights
+0:0-0:4 keyword "FROM"
+0:5-0:6 type "t"
+0:7-0:9 operator "|>"
+0:10-0:16 keyword "SELECT"
+0:17-0:31 function "REPLACE_FIELDS"
+0:31-0:32 punctuation.bracket "("
+0:32-0:33 variable "s"
+0:33-0:34 punctuation.delimiter ","
+0:35-0:36 number "1"
+0:37-0:39 keyword "AS"
+0:40-0:41 property "a"
+0:41-0:42 punctuation.delimiter "."
+0:42-0:43 property "b"
+0:43-0:44 punctuation.bracket ")"
+0:45-0:47 keyword "AS"
+0:48-0:55 variable "updated"
+1:0-1:27 comment "--               ^ function"
+2:0-2:50 comment "--                                      ^ property"
+3:0-3:52 comment "--                                        ^ property"
+
+injections

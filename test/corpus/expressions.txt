@@ -1331,3 +1331,53 @@ FROM t |> SELECT slider(&least, a), select(selection => &brush)
                   (path
                     (name_ref
                       (identifier))))))))))))
+
+========================================================================
+REPLACE_FIELDS with a nested field and a sibling
+========================================================================
+
+FROM t |> SELECT REPLACE_FIELDS(s, 1 AS a.b, x AS c) AS updated
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (arg
+                (literal
+                  (integer))
+                (replacement_path
+                  (path
+                    (name_ref
+                      (identifier))
+                    (name_ref
+                      (identifier)))))
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))
+                (replacement_path
+                  (path
+                    (name_ref
+                      (identifier)))))))
+          (alias
+            (name
+              (identifier))))))))

@@ -307,7 +307,10 @@ export default {
 
   // A value argument. `&` marks the variable or the selection that the call writes, as the
   // target of a widget.
-  arg: $ => seq(optional(field("marker", "&")), $._expr),
+  arg: $ => seq(optional(field("marker", "&")), $._expr, optional($.replacement_path)),
+
+  // The field or nested field of a REPLACE_FIELDS replacement.
+  replacement_path: $ => seq(kw("AS"), $.path),
 
   // `name => value`. Any word is an argument's name, keywords included, as `range => 1`. The
   // non-reserved keywords other than NAME_KEYWORDS are identifiers here, since no other rule
