@@ -1515,3 +1515,85 @@ CREATE PUBLIC COMPONENT component(OUT out INT64, INOUT inout BOOL) BEGIN FROM t 
                 (path
                   (name_ref
                     (identifier)))))))))))
+
+================================================================================
+Column parameters in components and tools
+================================================================================
+
+CREATE PUBLIC COMPONENT picker(INOUT sel SELECTION, category STRING COLUMN)
+BEGIN
+  SET sel = category = 'Adelie';
+  FROM GROUP ROWS |> SELECT category;
+END;
+CREATE TOOL brush(IN v ANY TYPE COLUMN, limit_value INT64 NOT AGGREGATE)
+BEGIN
+  FROM GROUP ROWS |> SELECT v;
+END
+
+---
+
+(source_file
+  (script
+    (create_component_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))))
+      (component_body
+        (set_stmt
+          (name_ref
+            (identifier))
+          (bin_expr
+            (path_expr
+              (path
+                (name_ref
+                  (identifier))))
+            (literal
+              (string
+                (string_content)))))
+        (query
+          (from_clause
+            (group_rows_source))
+          (pipe_select
+            (select_item
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))))))
+    (create_component_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (any_type))
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))))
+      (component_body
+        (query
+          (from_clause
+            (group_rows_source))
+          (pipe_select
+            (select_item
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))))))))

@@ -166,3 +166,11 @@ CREATE TEMP COMPONENT component(OUT out INT64, INOUT inout BOOL, IN begin INT64)
 BEGIN
   FROM one_row |> SELECT out, inout, begin;
 END;
+
+CREATE TOOL brush(INOUT sel SELECTION, v FLOAT64 COLUMN)
+--     ^ keyword
+--                                               ^ keyword
+BEGIN
+  SET sel = v > 0;
+  FROM GROUP ROWS |> SELECT v;
+END;
