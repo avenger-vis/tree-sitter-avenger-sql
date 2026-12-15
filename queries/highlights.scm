@@ -116,6 +116,7 @@
   "<<"
   ">>"
   "=>"
+  "->"
   "|>"
   "$"
   ".*"
@@ -202,6 +203,9 @@
   (name) @label)
 
 (parameter
+  (name) @variable.parameter)
+
+(lambda_arg
   (name) @variable.parameter)
 
 (option_entry
@@ -374,6 +378,7 @@
   (interval_expr (path_expr (path . (name_ref) @variable)))
   (is_distinct_expr (path_expr (path . (name_ref) @variable)))
   (is_expr (path_expr (path . (name_ref) @variable)))
+  (lambda_arg (path_expr (path . (name_ref) @variable)))
   (like_expr (path_expr (path . (name_ref) @variable)))
   (limit_offset (path_expr (path . (name_ref) @variable)))
   (measure (path_expr (path . (name_ref) @variable)))

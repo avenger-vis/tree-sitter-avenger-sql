@@ -1434,3 +1434,261 @@ FROM t |> SELECT WITH(x AS a + 1, y AS x * x, y + x) AS v
           (alias
             (name
               (identifier))))))))
+
+========================================================================
+Lambda arguments with one parameter, an index, and a nested call
+========================================================================
+
+FROM t |> SELECT
+  ARRAY_TRANSFORM(a, (x, i) -> ARRAY_INCLUDES(b, y -> y = x + i)),
+  ARRAY_FILTER(a, (x) -> x IS NULL)
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (lambda_arg
+                (name
+                  (identifier))
+                (name
+                  (identifier))
+                (call_expr
+                  (path
+                    (name_ref
+                      (identifier)))
+                  (arg_list
+                    (arg
+                      (path_expr
+                        (path
+                          (name_ref
+                            (identifier)))))
+                    (lambda_arg
+                      (name
+                        (identifier))
+                      (bin_expr
+                        (path_expr
+                          (path
+                            (name_ref
+                              (identifier))))
+                        (bin_expr
+                          (path_expr
+                            (path
+                              (name_ref
+                                (identifier))))
+                          (path_expr
+                            (path
+                              (name_ref
+                                (identifier)))))))))))))
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (lambda_arg
+                (name
+                  (identifier))
+                (is_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier)))))))))))))
+
+========================================================================
+Lambda parameters can be contextual keywords or quoted names
+========================================================================
+
+FROM t |> SELECT
+  ARRAY_TRANSFORM(dates, date->date),
+  ARRAY_FILTER(records, (table, /* offset */ `order`) -> table.x > `order`)
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (lambda_arg
+                (name
+                  (identifier))
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (lambda_arg
+                (name
+                  (identifier))
+                (comment)
+                (name
+                  (quoted_identifier))
+                (bin_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))
+                      (name_ref
+                        (identifier))))
+                  (path_expr
+                    (path
+                      (name_ref
+                        (quoted_identifier)))))))))))))
+
+========================================================================
+Lambdas beside tuples, grouped expressions, subtraction, and named arguments
+========================================================================
+
+FROM t |> SELECT f((x, y), (x), a - b > 0, (x, y) -> x - y, z => 1)
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (tuple_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))))
+              (arg
+                (paren_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))))
+              (arg
+                (bin_expr
+                  (bin_expr
+                    (path_expr
+                      (path
+                        (name_ref
+                          (identifier))))
+                    (path_expr
+                      (path
+                        (name_ref
+                          (identifier)))))
+                  (literal
+                    (integer))))
+              (lambda_arg
+                (name
+                  (identifier))
+                (name
+                  (identifier))
+                (bin_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))))
+              (named_arg
+                (name_ref
+                  (identifier))
+                (literal
+                  (integer))))))))))
+
+========================================================================
+A lambda parameter list has no syntactic arity limit
+========================================================================
+
+FROM t |> SELECT f(() -> 1, (x, y, z) -> z)
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (lambda_arg
+                (literal
+                  (integer)))
+              (lambda_arg
+                (name
+                  (identifier))
+                (name
+                  (identifier))
+                (name
+                  (identifier))
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))))))
