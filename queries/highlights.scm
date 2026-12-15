@@ -236,6 +236,9 @@
 (rename_item
   (name_ref) @variable)
 
+(lambda_arg
+  name: (name_ref) @variable.parameter)
+
 (named_arg
   (name_ref) @variable.parameter)
 
