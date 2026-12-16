@@ -34,6 +34,9 @@ const TYPED_LITERALS = [
 // `MATCH_RECOGNIZE` after a trailing comma, where a key or a measure can also start.
 const NAME_KEYWORDS = [...TYPED_LITERALS, "SAFE_CAST", "TABLE", "MEASURES", "AFTER", "PATTERN"];
 
+const expressionName = $ =>
+  choice($.identifier, $.quoted_identifier, ...NAME_KEYWORDS.map(word => kwAsName($, word)));
+
 // The reserved words that are calls before `(`: GoogleSQL's, and avenger-sql's `SELECT(` and
 // `INTERVAL(`.
 const RESERVED_CALLS = ["IF", "LEFT", "RIGHT", "GROUPING", "COLLATE", "RANGE", "SELECT", "INTERVAL"];
@@ -309,7 +312,14 @@ export default {
       ")",
     ),
 
-  _argument: $ => choice($.arg, $.named_arg, $.table_arg, $.named_table_arg),
+  _argument: $ => choice($.arg, $.lambda_arg, $.named_arg, $.table_arg, $.named_table_arg),
+
+  // A lambda is a call argument. The function signature determines its arity.
+  lambda_arg: $ => {
+    const param = alias($._lambda_name, $.name);
+    const params = seq("(", optional(seq(param, repeat(seq(",", param)))), ")");
+    return seq(choice(param, params), "->", field("body", $._expr));
+  },
 
   // A value argument. `&` marks the variable or the selection that the call writes, as the
   // target of a widget.
@@ -407,8 +417,11 @@ export default {
 
   // A name that refers to a definition. The non-reserved keywords that start an expression or an
   // argument are names where a later token rules out the keyword's reading.
-  name_ref: $ => choice($.identifier, $.quoted_identifier, ...NAME_KEYWORDS.map(word => kwAsName($, word))),
+  name_ref: expressionName,
 
   // A name that a node defines.
   name: $ => choice($.identifier, $.quoted_identifier),
+
+  // A parameter can start with a contextual keyword such as DATE, just like its uses.
+  _lambda_name: expressionName,
 };

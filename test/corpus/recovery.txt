@@ -271,3 +271,137 @@ FROM u |> SELECT 1
         (select_item
           (literal
             (integer)))))))
+
+========================================================================
+A missing lambda body leaves the next query intact
+========================================================================
+
+FROM t |> SELECT f(a, (x, i) ->);
+FROM u |> SELECT n
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (lambda_arg
+                (name
+                  (identifier))
+                (name
+                  (identifier))
+                body: (path_expr
+                  (path
+                    (name_ref
+                      (MISSING identifier))))))))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))))))
+
+========================================================================
+A trailing comma in a lambda parameter list
+========================================================================
+
+FROM t |> SELECT f(a, (x,) -> x);
+FROM u |> SELECT n
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (arg
+                (tuple_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))))
+              (ERROR
+                (identifier)))))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))))))
+
+========================================================================
+An unfinished lambda parameter list
+========================================================================
+
+FROM t |> SELECT f(a, (x, i
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier))))))))
+  (ERROR
+    (arg
+      (path_expr
+        (path
+          (name_ref
+            (identifier)))))
+    (name
+      (identifier))
+    (name
+      (identifier))))

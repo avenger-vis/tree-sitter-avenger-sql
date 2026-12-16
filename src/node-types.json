@@ -8,6 +8,10 @@
         "named": true
       },
       {
+        "type": "lambda_arg",
+        "named": true
+      },
+      {
         "type": "named_arg",
         "named": true
       },
@@ -2304,6 +2308,32 @@
     "type": "join_op",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "lambda_arg",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expr",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "name",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "like_expr",
@@ -4822,6 +4852,10 @@
   },
   {
     "type": "-",
+    "named": false
+  },
+  {
+    "type": "->",
     "named": false
   },
   {
