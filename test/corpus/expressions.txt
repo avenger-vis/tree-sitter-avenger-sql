@@ -1381,3 +1381,56 @@ FROM t |> SELECT REPLACE_FIELDS(s, 1 AS a.b, x AS c) AS updated
           (alias
             (name
               (identifier))))))))
+
+==================
+Scalar WITH bindings
+==================
+FROM t |> SELECT WITH(x AS a + 1, y AS x * x, y + x) AS v
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (with_expr
+            (with_binding
+              (name
+                (identifier))
+              (bin_expr
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))
+                (literal
+                  (integer))))
+            (with_binding
+              (name
+                (identifier))
+              (bin_expr
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))
+            (bin_expr
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier))))
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier))))))
+          (alias
+            (name
+              (identifier))))))))
