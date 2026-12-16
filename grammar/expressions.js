@@ -316,16 +316,17 @@ export default {
 
   // A lambda is a call argument. The function signature determines its arity.
   lambda_arg: $ => {
+    const label = seq(field("name", alias($._arg_name, $.name_ref)), "=>");
     const param = alias($._lambda_name, $.name);
     const params = seq("(", optional(seq(param, repeat(seq(",", param)))), ")");
-    return seq(choice(param, params), "->", field("body", $._expr));
+    return seq(optional(label), choice(param, params), "->", field("body", $._expr));
   },
 
   // A value argument. `&` marks the variable or the selection that the call writes, as the
   // target of a widget.
   arg: $ => seq(optional(field("marker", "&")), $._expr, optional($.replacement_path)),
 
-  // The field or nested field of a REPLACE_FIELDS replacement.
+  // An ARRAY_ZIP alias or a REPLACE_FIELDS field path.
   replacement_path: $ => seq(kw("AS"), $.path),
 
   // `name => value`. Any word is an argument's name, keywords included, as `range => 1`. The

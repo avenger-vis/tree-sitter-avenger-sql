@@ -405,3 +405,56 @@ FROM t |> SELECT f(a, (x, i
       (identifier))
     (name
       (identifier))))
+
+========================================================================
+A missing named lambda body leaves the next query intact
+========================================================================
+
+FROM t |> SELECT f(a, transformation => (x, i) ->);
+FROM u |> SELECT n
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (lambda_arg
+                name: (name_ref
+                  (identifier))
+                (name
+                  (identifier))
+                (name
+                  (identifier))
+                body: (path_expr
+                  (path
+                    (name_ref
+                      (MISSING identifier))))))))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))))))

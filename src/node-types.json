@@ -2322,6 +2322,16 @@
             "named": true
           }
         ]
+      },
+      "name": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "name_ref",
+            "named": true
+          }
+        ]
       }
     },
     "children": {

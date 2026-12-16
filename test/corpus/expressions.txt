@@ -1692,3 +1692,206 @@ FROM t |> SELECT f(() -> 1, (x, y, z) -> z)
                   (path
                     (name_ref
                       (identifier))))))))))))
+
+========================================================================
+Named lambdas before and after the zip mode
+========================================================================
+
+FROM t |> SELECT
+  ARRAY_ZIP(a, b, transformation => (x, y) -> x + y, mode => 'PAD'),
+  SAFE.ARRAY_ZIP(a, b, c, d, mode => 'STRICT', transformation => (w, x, y, z) -> z),
+  ARRAY_ZIP(a AS id, b AS label)
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (lambda_arg
+                name: (name_ref
+                  (identifier))
+                (name
+                  (identifier))
+                (name
+                  (identifier))
+                body: (bin_expr
+                  lhs: (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))
+                  rhs: (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))))
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (literal
+                  (string
+                    (string_content)))))))
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier))
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (literal
+                  (string
+                    (string_content))))
+              (lambda_arg
+                name: (name_ref
+                  (identifier))
+                (name
+                  (identifier))
+                (name
+                  (identifier))
+                (name
+                  (identifier))
+                (name
+                  (identifier))
+                body: (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))
+                (replacement_path
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))
+                (replacement_path
+                  (path
+                    (name_ref
+                      (identifier))))))))))))
+
+========================================================================
+Named lambdas beside named values, groups, and tuples
+========================================================================
+
+FROM t |> SELECT f(a => x, b => (x), c => (x, y), range => x -> x, select => (x, y) -> y)
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (paren_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))))
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (tuple_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))))
+              (lambda_arg
+                name: (name_ref
+                  (identifier))
+                (name
+                  (identifier))
+                body: (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (lambda_arg
+                name: (name_ref
+                  (identifier))
+                (name
+                  (identifier))
+                (name
+                  (identifier))
+                body: (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))))))
