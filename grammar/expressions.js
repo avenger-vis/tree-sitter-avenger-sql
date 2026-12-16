@@ -289,9 +289,21 @@ export default {
   call_expr: $ =>
     choice(
       prec(PREC.postfix, seq($.path, $.arg_list, optional($.over_clause))),
+      // Keep a dotted path greedy. Only a parenthesized callee disambiguates
+      // a chain on a bare path, as in t.x.(SAFE.SQRT)().
+      prec.right(PREC.path, seq(
+        field("receiver", seq($.name_ref, optional($._path_names))),
+        ".", "(", $.path, ")", $.arg_list, optional($.over_clause),
+      )),
+      prec(PREC.postfix, seq(
+        field("receiver", $._field_base), ".",
+        choice(alias($._chain_name, $.path), seq("(", $.path, ")")),
+        $.arg_list, optional($.over_clause),
+      )),
       seq(alias($._reserved_call_path, $.path), $.arg_list, optional($.over_clause)),
       prec.right(seq(alias($._bare_call_path, $.path), optional($.arg_list))),
     ),
+  _chain_name: $ => prec(PREC.path, choice($.name_ref, alias($._reserved_call_name, $.name_ref))),
   _reserved_call_path: $ => alias($._reserved_call_name, $.name_ref),
   _reserved_call_name: $ => choice(...RESERVED_CALLS.map(word => kwAsName($, word))),
   _bare_call_path: $ => alias($._bare_call_name, $.name_ref),

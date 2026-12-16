@@ -13,6 +13,19 @@ const FORMAT: &str = "avenger-format";
 
 /// Each case: an aggregate item, and the languages and texts that its strings take.
 const CASES: &[(&str, &[(&str, &str)])] = &[
+    (
+        "(s).REGEXP_REPLACE('foo', 'replacement')",
+        &[("regex", "foo")],
+    ),
+    (
+        "REGEXP_REPLACE(s, 'foo', 'replacement')",
+        &[("regex", "foo")],
+    ),
+    ("'%s'.FORMAT('text')", &[(FORMAT, "%s")]),
+    ("('%d').FORMAT(3)", &[(FORMAT, "%d")]),
+    ("'%d'.labels()", &[(FORMAT, "%d")]),
+    ("mark_bar(title => ('*X*').title())", &[(TYPST, "*X*")]),
+    ("mark_bar(title => 'x'.title(syntax => 'plain'))", &[]),
     // A function's argument, by name.
     (
         "mark_bar(x => a, y => b, title => '*T*')",
