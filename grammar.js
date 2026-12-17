@@ -30,6 +30,8 @@ export default grammar({
 
   // The prefixes that two readings share, which a later token decides.
   conflicts: $ => [
+    // In `f((x, y) -> x)`, the arrow distinguishes parameters from a tuple.
+    [$.name_ref, $._lambda_name],
     // `INTERVAL (x) DAY` is an interval, and `INTERVAL(x)` a call.
     [$.interval_expr, $._reserved_call_name],
     // After `ORDER BY k,` or `PARTITION BY k,`, `RANGE` starts an item, as `RANGE(1, 2)`, or

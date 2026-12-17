@@ -34,6 +34,9 @@ const TYPED_LITERALS = [
 // `MATCH_RECOGNIZE` after a trailing comma, where a key or a measure can also start.
 const NAME_KEYWORDS = [...TYPED_LITERALS, "SAFE_CAST", "TABLE", "MEASURES", "AFTER", "PATTERN"];
 
+const expressionName = $ =>
+  choice($.identifier, $.quoted_identifier, ...NAME_KEYWORDS.map(word => kwAsName($, word)));
+
 // The reserved words that are calls before `(`: GoogleSQL's, and avenger-sql's `SELECT(` and
 // `INTERVAL(`.
 const RESERVED_CALLS = ["IF", "LEFT", "RIGHT", "GROUPING", "COLLATE", "RANGE", "SELECT", "INTERVAL"];
@@ -286,9 +289,21 @@ export default {
   call_expr: $ =>
     choice(
       prec(PREC.postfix, seq($.path, $.arg_list, optional($.over_clause))),
+      // Keep a dotted path greedy. Only a parenthesized callee disambiguates
+      // a chain on a bare path, as in t.x.(SAFE.SQRT)().
+      prec.right(PREC.path, seq(
+        field("receiver", seq($.name_ref, optional($._path_names))),
+        ".", "(", $.path, ")", $.arg_list, optional($.over_clause),
+      )),
+      prec(PREC.postfix, seq(
+        field("receiver", $._field_base), ".",
+        choice(alias($._chain_name, $.path), seq("(", $.path, ")")),
+        $.arg_list, optional($.over_clause),
+      )),
       seq(alias($._reserved_call_path, $.path), $.arg_list, optional($.over_clause)),
       prec.right(seq(alias($._bare_call_path, $.path), optional($.arg_list))),
     ),
+  _chain_name: $ => prec(PREC.path, choice($.name_ref, alias($._reserved_call_name, $.name_ref))),
   _reserved_call_path: $ => alias($._reserved_call_name, $.name_ref),
   _reserved_call_name: $ => choice(...RESERVED_CALLS.map(word => kwAsName($, word))),
   _bare_call_path: $ => alias($._bare_call_name, $.name_ref),
@@ -309,13 +324,21 @@ export default {
       ")",
     ),
 
-  _argument: $ => choice($.arg, $.named_arg, $.table_arg, $.named_table_arg),
+  _argument: $ => choice($.arg, $.lambda_arg, $.named_arg, $.table_arg, $.named_table_arg),
+
+  // A lambda is a call argument. The function signature determines its arity.
+  lambda_arg: $ => {
+    const label = seq(field("name", alias($._arg_name, $.name_ref)), "=>");
+    const param = alias($._lambda_name, $.name);
+    const params = seq("(", optional(seq(param, repeat(seq(",", param)))), ")");
+    return seq(optional(label), choice(param, params), "->", field("body", $._expr));
+  },
 
   // A value argument. `&` marks the variable or the selection that the call writes, as the
   // target of a widget.
   arg: $ => seq(optional(field("marker", "&")), $._expr, optional($.replacement_path)),
 
-  // The field or nested field of a REPLACE_FIELDS replacement.
+  // An ARRAY_ZIP alias or a REPLACE_FIELDS field path.
   replacement_path: $ => seq(kw("AS"), $.path),
 
   // `name => value`. Any word is an argument's name, keywords included, as `range => 1`. The
@@ -407,8 +430,11 @@ export default {
 
   // A name that refers to a definition. The non-reserved keywords that start an expression or an
   // argument are names where a later token rules out the keyword's reading.
-  name_ref: $ => choice($.identifier, $.quoted_identifier, ...NAME_KEYWORDS.map(word => kwAsName($, word))),
+  name_ref: expressionName,
 
   // A name that a node defines.
   name: $ => choice($.identifier, $.quoted_identifier),
+
+  // A parameter can start with a contextual keyword such as DATE, just like its uses.
+  _lambda_name: expressionName,
 };

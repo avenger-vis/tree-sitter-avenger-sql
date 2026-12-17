@@ -114,8 +114,20 @@ const argList = (form, array, language, tail) => {
     : node("arg_list", [node("named_arg", ["name: (name_ref) @_argument", { ...v, head: `value: ${v.head}` }])], tail);
 };
 
-const call = (form, array, language, argsTail) =>
-  node("call_expr", [node("path", [node("name_ref", [], " @_function")]), argList(form, array, language, argsTail)]);
+const call = (form, array, language, argsTail) => {
+  const path = node("path", [node("name_ref", [], " @_function")]);
+  const args = argList(form, array, language, argsTail);
+  if (form !== "position") return node("call_expr", [path, args]);
+
+  // A chain's first argument is its receiver. Keep the argument list
+  // capture for predicates on other options such as syntax => 'plain'.
+  const v = value(array, language);
+  const receiver = { head: "receiver: [", children: [v, node("paren_expr", [v])], tail: "]" };
+  return node("", [{ head: "[", children: [
+    node("call_expr", ["!receiver", path, args]),
+    node("call_expr", [receiver, path, node("arg_list", [], argsTail)]),
+  ], tail: "]" }]);
+};
 
 // A pattern: its comment, its nodes, and its predicates.
 const pattern = (comment, nodes, predicates, language) =>
