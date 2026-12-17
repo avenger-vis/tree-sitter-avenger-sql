@@ -151,7 +151,7 @@ FROM u |> SELECT 1
 A CREATE without its name
 ========================================================================
 
-CREATE TEMP TABLE;
+CREATE TABLE;
 FROM u |> SELECT 1
 
 ---
@@ -271,6 +271,25 @@ FROM u |> SELECT 1
         (select_item
           (literal
             (integer)))))))
+
+========================================================================
+A stylesheet import without a path leaves the next query intact
+========================================================================
+
+IMPORT STYLESHEET;
+FROM one_row;
+
+---
+
+(source_file
+  (ERROR)
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier))))))))
 
 ========================================================================
 A missing lambda body leaves the next query intact

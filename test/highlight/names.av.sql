@@ -24,18 +24,18 @@ CREATE PUBLIC CONSTANT pi = 3.14;
 --                     ^ variable
 CREATE SCHEMA analytics;
 --            ^ namespace
-CREATE TEMP FUNCTION charts.scale(x FLOAT64, t ANY TYPE) RETURNS FLOAT64 AS (x * 2);
---                   ^ function
---                          ^ function
---                                ^ variable.parameter
---                                  ^ type.builtin
---                                           ^ variable.parameter
-CREATE TEMP FUNCTION change(v FLOAT64) OVER w AS (v - LAG(v) OVER w);
---                   ^ function
---                          ^ variable.parameter
---                                     ^ keyword
---                                          ^ label
---                                                                ^ label
+CREATE FUNCTION charts.scale(x FLOAT64, t ANY TYPE) RETURNS FLOAT64 AS (x * 2);
+--              ^ function
+--                     ^ function
+--                           ^ variable.parameter
+--                             ^ type.builtin
+--                                      ^ variable.parameter
+CREATE FUNCTION change(v FLOAT64) OVER w AS (v - LAG(v) OVER w);
+--              ^ function
+--                     ^ variable.parameter
+--                                ^ keyword
+--                                     ^ label
+--                                                           ^ label
 CREATE TABLE FUNCTION recent(n INT64) AS FROM t |> LIMIT n;
 --                    ^ function
 --                           ^ variable.parameter
@@ -162,10 +162,23 @@ CREATE TABLE FUNCTION f(t TABLE<id INT64>) AS FROM t;
 --                                 ^ type.builtin
 
 -- A component, the modes of its parameters, and its words as names
-CREATE TEMP COMPONENT component(OUT out INT64, INOUT inout BOOL, IN begin INT64)
+CREATE COMPONENT component(OUT out INT64, INOUT inout BOOL, IN begin INT64)
 BEGIN
   FROM one_row |> SELECT out, inout, begin;
 END;
+
+CREATE PUBLIC SCHEMA sales;
+--     ^ keyword
+--                   ^ namespace
+CREATE PRIVATE TABLE raw AS FROM one_row;
+--     ^ keyword
+--                   ^ type
+CREATE PUBLIC VIEW sales.orders AS FROM raw;
+--                 ^ type
+--                       ^ type
+CREATE TOOL inspect(INOUT n INT64) BEGIN FROM one_row; END;
+--     ^ keyword
+--          ^ function
 
 CREATE TOOL brush(INOUT sel SELECTION, v FLOAT64 COLUMN)
 --     ^ keyword
