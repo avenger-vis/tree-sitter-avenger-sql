@@ -6,8 +6,7 @@
       "scope": "source.avenger-sql",
       "path": ".",
       "file-types": [
-        "av.sql",
-        "av.sqlm"
+        "av.sql"
       ],
       "highlights": "queries/highlights.scm",
       "injections": "queries/injections.scm",
