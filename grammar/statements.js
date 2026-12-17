@@ -14,6 +14,8 @@ const create = $ =>
 // A statement. Statements need no `;` between them, so a statement in parentheses could follow
 // one that ends in a list, a type, or an expression; as in avenger-sql-syntax, `(` there continues
 // the statement, so every statement is right-associative.
+const withOptions = ($, body) => choice(seq($.options, body), seq(body, optional($.options)));
+
 const stmt = (...parts) => prec.right(seq(...parts));
 
 // `IF NOT EXISTS`
@@ -118,7 +120,11 @@ export default {
       $.param_list,
       optional($.caller_window),
       optional($.returns_clause),
-      choice(seq($.options, $.function_body), seq($.function_body, optional($.options))),
+      choice(
+        withOptions($, $.function_body),
+        seq($.js_language, withOptions($, $.js_function_body)),
+        seq($.wasm_language, withOptions($, $.wasm_function_body)),
+      ),
     ),
 
   // `CREATE [OR REPLACE] [PUBLIC | PRIVATE] {COMPONENT | TOOL} [IF NOT EXISTS] name (parameters)
@@ -259,14 +265,26 @@ export default {
   // after them rules out a mode.
   _mode_name: $ => choice(kwAsName($, "OUT"), kwAsName($, "INOUT")),
 
-  _param_type: $ => choice($._type, $.any_type, $.any_table, $.table_type),
+  _param_type: $ => choice($._type, $.any_type, $.any_table, $.table_type, $.selector_type, $.output_name_type),
 
   // `ANY TYPE` and `ANY TABLE`
   any_type: $ => seq(kw("ANY"), kw("TYPE")),
   any_table: $ => seq(kw("ANY"), kw("TABLE")),
 
   // `TABLE<name type, ...>`
-  table_type: $ => seq(kw("TABLE"), "<", commaSep($.struct_field), ">"),
+  table_type: $ => seq(kw("TABLE"), "<", commaSep(choice($.struct_field, $.return_star, $.named_result)), ">"),
+  return_star: $ => seq($.name_ref, ".", "*", optional($.except_list)),
+  named_result: $ => seq($.column_name, $._type),
+  column_name: $ => seq(kw("COLUMN"), "(", $.name_ref, ")"),
+  columns_ref: $ => seq(kw("COLUMNS"), "(", $.name_ref, ")"),
+  selector_type: $ => seq(choice(kw("COLUMN"), kw("COLUMNS")), optional(seq("<", $._type, ">")), kw("OF"), $.name_ref),
+  output_name_type: _ => seq(kw("COLUMN"), kw("NAME")),
+  js_language: _ => seq(kw("LANGUAGE"), kw("JS")),
+  wasm_language: _ => seq(kw("LANGUAGE"), kw("WASM")),
+  js_function_body: $ => seq(kw("AS"), choice($.js_inline, $.js_file)),
+  js_inline: $ => $.string,
+  js_file: $ => seq(kw("FILE"), $.string),
+  wasm_function_body: $ => seq(kw("AS"), kw("FILE"), $.string),
 
   // `RETURNS type`, or `RETURNS TABLE<...>` of a table function.
   returns_clause: $ => seq(kw("RETURNS"), choice($._type, $.table_type)),

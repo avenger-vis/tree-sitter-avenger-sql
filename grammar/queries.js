@@ -16,7 +16,7 @@ export default {
 
   // `[AS] name`. `DECLARE`, `IMPORT`, `LOAD`, and `ALTER` start a statement, which needs no `;`
   // before it, and are a bare alias where a later token rules out the statement.
-  alias: $ => choice(seq(optional(kw("AS")), $.name), alias($._statement_word, $.name)),
+  alias: $ => choice(seq(kw("AS"), $.column_name), seq(optional(kw("AS")), $.name), alias($._statement_word, $.name)),
   _statement_word: $ =>
     choice(kwAsName($, "DECLARE"), kwAsName($, "IMPORT"), kwAsName($, "LOAD"), kwAsName($, "ALTER")),
 };
