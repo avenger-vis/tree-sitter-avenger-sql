@@ -25,6 +25,7 @@ export default {
       $.pipe_set_operation,
       $.pipe_recursive_union,
       $.pipe_if,
+      $.pipe_case,
       $.pipe_join,
       $.pipe_call,
       $.pipe_sample,
@@ -116,6 +117,10 @@ export default {
       repeat($.if_else_if),
       optional($.if_else),
     ),
+
+  pipe_case: $ => pipe(kw("CASE"), repeat1($.pipe_when), optional($.if_else), kw("END")),
+
+  pipe_when: $ => seq(kw("WHEN"), field("condition", $._expr), kw("THEN"), $.subpipeline),
 
   // `ELSEIF condition THEN (subpipeline)`
   if_else_if: $ => seq(kw("ELSEIF"), field("condition", $._expr), kw("THEN"), $.subpipeline),

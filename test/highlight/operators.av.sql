@@ -53,3 +53,9 @@ FROM t |> IF show THEN (|> WHERE x > 0) ELSEIF y THEN () ELSE ()
 --                                      ^ keyword
 --                                             ^ variable
 --                                                       ^ keyword
+FROM t |> CASE WHEN flag THEN (|> WHERE x > 0) ELSE () END
+--        ^ keyword
+--             ^ keyword
+--                  ^ variable
+--                                             ^ keyword
+--                                                     ^ keyword

@@ -951,3 +951,65 @@ FROM t |> SELECT a, (b)
               (path
                 (name_ref
                   (identifier))))))))))
+
+========================================================================
+Searched pipe CASE with nested expressions and pipelines
+========================================================================
+
+FROM t
+|> CASE
+     WHEN flag THEN (|> IF TRUE THEN ())
+     WHEN CASE WHEN x THEN y ELSE z END THEN (|> CASE WHEN y THEN () END)
+     ELSE ()
+   END
+|> LIMIT 1
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_case
+        (pipe_when
+          (path_expr
+            (path
+              (name_ref
+                (identifier))))
+          (subpipeline
+            (pipe_if
+              (literal)
+              (subpipeline))))
+        (pipe_when
+          (case_expr
+            (when_clause
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier))))
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))
+            (else_clause
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier))))))
+          (subpipeline
+            (pipe_case
+              (pipe_when
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))
+                (subpipeline)))))
+        (if_else
+          (subpipeline)))
+      (pipe_limit
+        (literal
+          (integer))))))
