@@ -250,6 +250,10 @@
         "named": true
       },
       {
+        "type": "pipe_case",
+        "named": true
+      },
+      {
         "type": "pipe_distinct",
         "named": true
       },
@@ -3368,6 +3372,25 @@
     }
   },
   {
+    "type": "pipe_case",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "if_else",
+          "named": true
+        },
+        {
+          "type": "pipe_when",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "pipe_distinct",
     "named": true,
     "fields": {}
@@ -3678,6 +3701,32 @@
       "types": [
         {
           "type": "unpivot_clause",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "pipe_when",
+    "named": true,
+    "fields": {
+      "condition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expr",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "subpipeline",
           "named": true
         }
       ]
