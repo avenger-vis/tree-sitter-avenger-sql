@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: jonmmease/avenger
-          ref: 4d1ab7296fb36eb511cf09d12ed2e2b8fa29c41c
+          ref: 8b95d2c9f85121156cbc9ba2c87a68a763961e8a
           path: avenger
           sparse-checkout: avenger-sql/string-arguments.json
           sparse-checkout-cone-mode: false
