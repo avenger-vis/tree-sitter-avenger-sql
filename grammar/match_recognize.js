@@ -3,15 +3,15 @@
 import { commaSep1, kw } from "./helpers.js";
 
 export default {
-  // `MATCH_RECOGNIZE ([PARTITION BY ...] ORDER BY ... MEASURES ... [AFTER MATCH SKIP ...]
-  // PATTERN (...) DEFINE ... [OPTIONS (...)]) [[AS] alias]`, in GoogleSQL's order of clauses.
+  // Streams have an implicit order. The analyzer checks where `ORDER BY` is required and
+  // where `ALL ROWS PER MATCH` is valid. Only live matches can omit `MEASURES`.
   match_recognize_clause: $ =>
     seq(
       kw("MATCH_RECOGNIZE"),
       "(",
       optional($.partition_by),
-      $.order_by,
-      $.measures,
+      optional($.order_by),
+      choice(seq($.measures, optional($.all_rows_per_match)), $.all_rows_per_match),
       optional($.after_match_skip),
       $.row_pattern,
       $.define,
@@ -25,6 +25,8 @@ export default {
 
   // A measure and its alias, whose `AS` is required.
   measure: $ => seq($._expr, kw("AS"), $.name),
+
+  all_rows_per_match: _ => seq(kw("ALL"), kw("ROWS"), kw("PER"), kw("MATCH")),
 
   // `AFTER MATCH SKIP {PAST LAST ROW | TO NEXT ROW}`
   after_match_skip: $ =>

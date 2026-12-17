@@ -1,11 +1,11 @@
 // The roots, scripts and modules, and their statements: queries, `IMPORT MODULE`, `DECLARE`,
-// `SET`, `CREATE` of tables, functions, components, constants, external tables, views, and schemas,
-// `LOAD DATA`, and `ALTER TABLE` and `ALTER VIEW`. One grammar parses chart scripts, data scripts, and modules, and the language
-// server checks the statements that a file's role holds.
+// `SET`, `CREATE` of tables, event streams, functions, components, constants, external tables,
+// views and schemas, `LOAD DATA`, and `ALTER TABLE` and `ALTER VIEW`. One grammar parses chart
+// scripts, data scripts, and modules. The language server checks which statements each role allows.
 
 import { commaSep, commaSep1, kw, kwAsName } from "./helpers.js";
 
-// `CREATE [OR REPLACE] [TEMP | TEMPORARY | PUBLIC | PRIVATE]`, the start of every `CREATE`.
+// `CREATE [OR REPLACE] [TEMP | TEMPORARY | PUBLIC | PRIVATE]`, for statements that allow modifiers.
 // avenger-sql-syntax checks the scopes that a statement and a role take.
 const create = $ =>
   seq(
@@ -40,6 +40,7 @@ export default {
       $.declare_stmt,
       $.set_stmt,
       $.create_table_stmt,
+      $.create_event_stream_stmt,
       $.create_function_stmt,
       $.create_component_stmt,
       $.create_constant_stmt,
@@ -98,6 +99,10 @@ export default {
       optional($.options),
       optional(seq(kw("AS"), $.query)),
     ),
+
+  // `CREATE EVENT STREAM name AS (query)`. A stream has one local name and no scope modifier.
+  create_event_stream_stmt: $ =>
+    stmt(kw("CREATE"), kw("EVENT"), kw("STREAM"), field("name", $.name), kw("AS"), $.paren_query),
 
   // `CREATE [OR REPLACE] [TEMP] [AGGREGATE | TABLE] FUNCTION [IF NOT EXISTS] name (parameters)
   // [OVER window] [RETURNS type] [OPTIONS (...)] AS body [OPTIONS (...)]`
