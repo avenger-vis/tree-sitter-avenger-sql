@@ -359,7 +359,7 @@ SET (a, b) = (b, a) OPTIONS (every = 'frame')
 CREATE TABLE
 ========================================================================
 
-CREATE TEMP TABLE t (a INT64 NOT NULL, b STRING,) OPTIONS (description = 'd') AS FROM u;
+CREATE TABLE t (a INT64 NOT NULL, b STRING,) OPTIONS (description = 'd') AS FROM u;
 CREATE OR REPLACE TABLE IF NOT EXISTS my-project.ds.t AS FROM u
 
 ---
@@ -416,7 +416,7 @@ CREATE OR REPLACE TABLE IF NOT EXISTS my-project.ds.t AS FROM u
 CREATE FUNCTION of a window function
 ========================================================================
 
-CREATE TEMP FUNCTION f(v FLOAT64, k INT64 NOT AGGREGATE) OVER w OPTIONS (mark_window = 'position') AS (v - LAG(v, k) OVER w)
+CREATE FUNCTION f(v FLOAT64, k INT64 NOT AGGREGATE) OVER w OPTIONS (mark_window = 'position') AS (v - LAG(v, k) OVER w)
 
 ---
 
@@ -478,7 +478,7 @@ CREATE TEMP FUNCTION f(v FLOAT64, k INT64 NOT AGGREGATE) OVER w OPTIONS (mark_wi
 CREATE FUNCTION with parameter defaults
 ========================================================================
 
-CREATE TEMP AGGREGATE FUNCTION q(x FLOAT64, p FLOAT64 DEFAULT 0.5 NOT AGGREGATE) AS (PERCENTILE_CONT(x, p))
+CREATE AGGREGATE FUNCTION q(x FLOAT64, p FLOAT64 DEFAULT 0.5 NOT AGGREGATE) AS (PERCENTILE_CONT(x, p))
 
 ---
 
@@ -524,7 +524,7 @@ CREATE TEMP AGGREGATE FUNCTION q(x FLOAT64, p FLOAT64 DEFAULT 0.5 NOT AGGREGATE)
 CREATE FUNCTION with parameter options
 ========================================================================
 
-CREATE TEMP FUNCTION f(x FLOAT64 OPTIONS (description = 'The value'), o STRING DEFAULT 'zero' NOT AGGREGATE OPTIONS (values = ['zero', 'center'])) AS (x)
+CREATE FUNCTION f(x FLOAT64 OPTIONS (description = 'The value'), o STRING DEFAULT 'zero' NOT AGGREGATE OPTIONS (values = ['zero', 'center'])) AS (x)
 
 ---
 
@@ -578,8 +578,8 @@ CREATE TEMP FUNCTION f(x FLOAT64 OPTIONS (description = 'The value'), o STRING D
 CREATE FUNCTION
 ========================================================================
 
-CREATE TEMP FUNCTION f(x INT64, y ANY TYPE NOT AGGREGATE,) RETURNS INT64 AS (x + 1);
-CREATE TEMP AGGREGATE FUNCTION g(x FLOAT64) OPTIONS (description = 'g') AS (SUM(x))
+CREATE FUNCTION f(x INT64, y ANY TYPE NOT AGGREGATE,) RETURNS INT64 AS (x + 1);
+CREATE AGGREGATE FUNCTION g(x FLOAT64) OPTIONS (description = 'g') AS (SUM(x))
 
 ---
 
@@ -646,7 +646,7 @@ CREATE TEMP AGGREGATE FUNCTION g(x FLOAT64) OPTIONS (description = 'g') AS (SUM(
 CREATE TABLE FUNCTION
 ========================================================================
 
-CREATE TEMP TABLE FUNCTION h(t TABLE<a INT64,>, u ANY TABLE) RETURNS TABLE<a INT64> AS FROM t
+CREATE TABLE FUNCTION h(t TABLE<a INT64,>, u ANY TABLE) RETURNS TABLE<a INT64> AS FROM t
 
 ---
 
@@ -691,7 +691,7 @@ CREATE TEMP TABLE FUNCTION h(t TABLE<a INT64,>, u ANY TABLE) RETURNS TABLE<a INT
 A function's options after its body
 ========================================================================
 
-CREATE TEMP FUNCTION f(x INT64) AS (x) OPTIONS (description = 'after')
+CREATE FUNCTION f(x INT64) AS (x) OPTIONS (description = 'after')
 
 ---
 
@@ -789,7 +789,7 @@ CREATE PUBLIC TABLE FUNCTION all_rows() AS FROM t
 CREATE EXTERNAL TABLE
 ========================================================================
 
-CREATE TEMP EXTERNAL TABLE orders (id INT64) WITH PARTITION COLUMNS (day DATE) OPTIONS (format = 'CSV', uris = ['data/files/orders.csv']);
+CREATE EXTERNAL TABLE orders (id INT64) WITH PARTITION COLUMNS (day DATE) OPTIONS (format = 'CSV', uris = ['data/files/orders.csv']);
 CREATE EXTERNAL TABLE IF NOT EXISTS sales WITH PARTITION COLUMNS OPTIONS (format = 'PARQUET', uris = ['s3://b/*.parquet'])
 
 ---
@@ -853,7 +853,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS sales WITH PARTITION COLUMNS OPTIONS (format
 CREATE RECURSIVE VIEW
 ========================================================================
 
-CREATE TEMP RECURSIVE VIEW v AS (FROM t |> UNION ALL (FROM v |> WHERE n < 3))
+CREATE RECURSIVE VIEW v AS (FROM t |> UNION ALL (FROM v |> WHERE n < 3))
 
 ---
 
@@ -941,7 +941,7 @@ LOAD DATA
 ========================================================================
 
 LOAD DATA OVERWRITE vega.regions (id INT64) OPTIONS (description = 'r') FROM FILES (format = 'CSV', uris = ['a.csv'],) WITH PARTITION COLUMNS (day DATE);
-LOAD DATA INTO TEMP TABLE staged FROM FILES (format = 'JSON', uris = ['b.json'])
+LOAD DATA INTO staged FROM FILES (format = 'JSON', uris = ['b.json'])
 
 ---
 
@@ -1130,7 +1130,7 @@ FROM t declare |> SELECT a import, b load
 Descriptions of columns
 ========================================================================
 
-CREATE TEMP TABLE t (day DATE NOT NULL OPTIONS (description = 'The day'), n INT64 OPTIONS ()) AS FROM u
+CREATE TABLE t (day DATE NOT NULL OPTIONS (description = 'The day'), n INT64 OPTIONS ()) AS FROM u
 
 ---
 
@@ -1338,7 +1338,7 @@ CREATE PUBLIC CONSTANT least = 1 OPTIONS (description = 'The least mass')
 Components, with the modes of their parameters and a body
 ========================================================================
 
-CREATE TEMP COMPONENT counter(OUT clicks INT64, INOUT brush SELECTION, IN color STRING DEFAULT 'red')
+CREATE COMPONENT counter(OUT clicks INT64, INOUT brush SELECTION, IN color STRING DEFAULT 'red')
 OPTIONS (description = 'counts clicks')
 BEGIN
   DECLARE step INT64 DEFAULT 1;
@@ -1443,7 +1443,7 @@ FROM t |> AGGREGATE counter(&n) AS chart
 The words of components as names
 ========================================================================
 
-CREATE TEMP FUNCTION f(out INT64, inout ANY TYPE, component STRING, begin INT64) AS (1);
+CREATE FUNCTION f(out INT64, inout ANY TYPE, component STRING, begin INT64) AS (1);
 CREATE PUBLIC COMPONENT component(OUT out INT64, INOUT inout BOOL) BEGIN FROM t |> SELECT out, begin; END
 
 ---
@@ -1515,6 +1515,206 @@ CREATE PUBLIC COMPONENT component(OUT out INT64, INOUT inout BOOL) BEGIN FROM t 
                 (path
                   (name_ref
                     (identifier)))))))))))
+
+========================================================================
+Module tables, schemas and views
+========================================================================
+
+MODULE shop;
+CREATE PUBLIC SCHEMA sales;
+CREATE PRIVATE TABLE raw AS FROM one_row;
+CREATE PUBLIC TABLE sales.orders AS FROM raw;
+CREATE PUBLIC VIEW `sales.orders` AS FROM sales.orders;
+CREATE PRIVATE EXTERNAL TABLE lines OPTIONS (format = 'CSV', uris = ['lines.csv'])
+
+---
+
+(source_file
+  (module
+    (module_stmt
+      (path
+        (name_ref
+          (identifier))))
+    (create_schema_stmt
+      (path
+        (name_ref
+          (identifier))))
+    (create_table_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (query
+        (from_clause
+          (table_source
+            (path
+              (name_ref
+                (identifier)))))))
+    (create_table_stmt
+      (path
+        (name_ref
+          (identifier))
+        (name_ref
+          (identifier)))
+      (query
+        (from_clause
+          (table_source
+            (path
+              (name_ref
+                (identifier)))))))
+    (create_view_stmt
+      (path
+        (name_ref
+          (quoted_identifier)))
+      (query
+        (from_clause
+          (table_source
+            (path
+              (name_ref
+                (identifier))
+              (name_ref
+                (identifier)))))))
+    (create_external_table_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (options
+        (option_entry
+          (name
+            (identifier))
+          (literal
+            (string
+              (string_content))))
+        (option_entry
+          (name
+            (identifier))
+          (array_expr
+            (literal
+              (string
+                (string_content)))))))))
+
+========================================================================
+Stylesheet and module imports in a script
+========================================================================
+
+IMPORT STYLESHEET 'print.css';
+IMPORT MODULE shop.sales AS s;
+CREATE VIEW recent AS FROM s.orders;
+import stylesheet "std:reset.css";
+FROM recent |> SELECT stylesheet, tool, temp, temporary
+
+---
+
+(source_file
+  (script
+    (import_stylesheet_stmt
+      (literal
+        (string
+          (string_content))))
+    (import_stmt
+      (path
+        (name_ref
+          (identifier))
+        (name_ref
+          (identifier)))
+      (alias
+        (name
+          (identifier))))
+    (create_view_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (query
+        (from_clause
+          (table_source
+            (path
+              (name_ref
+                (identifier))
+              (name_ref
+                (identifier)))))))
+    (import_stylesheet_stmt
+      (literal
+        (string
+          (string_content))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))))))
+
+========================================================================
+Local declarations in a tool
+========================================================================
+
+CREATE TOOL inspect(INOUT n INT64) BEGIN
+  CREATE TABLE sample AS FROM one_row;
+  CREATE VIEW shown AS FROM sample;
+  FROM shown;
+END
+
+---
+
+(source_file
+  (script
+    (create_component_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))))
+      (component_body
+        (create_table_stmt
+          (path
+            (name_ref
+              (identifier)))
+          (query
+            (from_clause
+              (table_source
+                (path
+                  (name_ref
+                    (identifier)))))))
+        (create_view_stmt
+          (path
+            (name_ref
+              (identifier)))
+          (query
+            (from_clause
+              (table_source
+                (path
+                  (name_ref
+                    (identifier)))))))
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier))))))))))
 
 ================================================================================
 Column parameters in components and tools

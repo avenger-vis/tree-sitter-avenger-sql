@@ -10,3 +10,13 @@ FROM penguins
     tools => [tooltip(title => title(species, markup => '*{}*'), fields => [field(column => 'day', format => '%Y-%m')])]
   ) AS chart,
   mark_text(x => island, y => n, text => n, format => "%'d", title => title('Plain *text*', syntax => 'plain')) AS counts
+
+IMPORT STYLESHEET 'theme/print.css';
+-- <- keyword
+--     ^ keyword
+--                  ^ string
+FROM temp |> SELECT stylesheet, tool, temporary;
+--   ^ type
+--                  ^ variable
+--                              ^ variable
+--                                    ^ variable

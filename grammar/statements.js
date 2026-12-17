@@ -1,17 +1,14 @@
-// The roots, scripts and modules, and their statements: queries, `IMPORT MODULE`, `DECLARE`,
-// `SET`, `CREATE` of tables, event streams, functions, components, constants, external tables,
-// views and schemas, `LOAD DATA`, and `ALTER TABLE` and `ALTER VIEW`. One grammar parses chart
-// scripts, data scripts, and modules. The language server checks which statements each role allows.
+// A script and a module share statement rules. The language server checks
+// which statements and visibility modifiers each context allows.
 
 import { commaSep, commaSep1, kw, kwAsName } from "./helpers.js";
 
-// `CREATE [OR REPLACE] [TEMP | TEMPORARY | PUBLIC | PRIVATE]`, for statements that allow modifiers.
-// avenger-sql-syntax checks the scopes that a statement and a role take.
+// Script declarations are local. A module can give a declaration a scope.
 const create = $ =>
   seq(
     kw("CREATE"),
     optional(seq(kw("OR"), kw("REPLACE"))),
-    optional(field("scope", choice(kw("TEMP"), kw("TEMPORARY"), kw("PUBLIC"), kw("PRIVATE")))),
+    optional(field("scope", choice(kw("PUBLIC"), kw("PRIVATE")))),
   );
 
 // A statement. Statements need no `;` between them, so a statement in parentheses could follow
@@ -23,8 +20,7 @@ const stmt = (...parts) => prec.right(seq(...parts));
 const ifNotExists = () => optional(seq(kw("IF"), kw("NOT"), kw("EXISTS")));
 
 export default {
-  // A file: a module, which starts with its `MODULE` statement, or a script. A chart script and
-  // a data script have the same root.
+  // A leading MODULE statement identifies a module in an .av.sql file.
   source_file: $ => optional(choice($.module, $.script)),
 
   // A script: statements separated by `;`.
@@ -37,6 +33,7 @@ export default {
     choice(
       $.query,
       $.import_stmt,
+      $.import_stylesheet_stmt,
       $.declare_stmt,
       $.set_stmt,
       $.create_table_stmt,
@@ -69,6 +66,11 @@ export default {
       optional($.options),
     ),
 
+  // A stylesheet path is a literal with exactly one string.
+  import_stylesheet_stmt: $ =>
+    stmt(kw("IMPORT"), kw("STYLESHEET"), alias($._stylesheet_path, $.literal)),
+  _stylesheet_path: $ => $.string,
+
   // `DECLARE names [type] [OPTIONS (...)] [DEFAULT value]`. The names take no trailing comma,
   // since a type can follow them. After the names, `OPTIONS` is the keyword, not a type's name,
   // because Tree-sitter lexes a keyword wherever it is valid.
@@ -88,7 +90,7 @@ export default {
   set_stmt: $ =>
     stmt(kw("SET"), choice($.name_ref, $.name_list), "=", $._expr, optional($.options)),
 
-  // `CREATE [OR REPLACE] [TEMP] TABLE [IF NOT EXISTS] name [(columns)] [OPTIONS (...)] [AS query]`
+  // `CREATE [OR REPLACE] [PUBLIC | PRIVATE] TABLE [IF NOT EXISTS] name [(columns)] [OPTIONS (...)] [AS query]`
   create_table_stmt: $ =>
     stmt(
       create($),
@@ -104,7 +106,7 @@ export default {
   create_event_stream_stmt: $ =>
     stmt(kw("CREATE"), kw("EVENT"), kw("STREAM"), field("name", $.name), kw("AS"), $.paren_query),
 
-  // `CREATE [OR REPLACE] [TEMP] [AGGREGATE | TABLE] FUNCTION [IF NOT EXISTS] name (parameters)
+  // `CREATE [OR REPLACE] [PUBLIC | PRIVATE] [AGGREGATE | TABLE] FUNCTION [IF NOT EXISTS] name (parameters)
   // [OVER window] [RETURNS type] [OPTIONS (...)] AS body [OPTIONS (...)]`
   create_function_stmt: $ =>
     stmt(
@@ -119,7 +121,7 @@ export default {
       choice(seq($.options, $.function_body), seq($.function_body, optional($.options))),
     ),
 
-  // `CREATE [OR REPLACE] [TEMP | PUBLIC | PRIVATE] {COMPONENT | TOOL} [IF NOT EXISTS] name (parameters)
+  // `CREATE [OR REPLACE] [PUBLIC | PRIVATE] {COMPONENT | TOOL} [IF NOT EXISTS] name (parameters)
   // [OPTIONS (...)] BEGIN statements END`, beyond GoogleSQL. avenger-sql-syntax checks the
   // statements of the body, and that the last one is a query.
   create_component_stmt: $ =>
@@ -133,7 +135,7 @@ export default {
       $.component_body,
     ),
 
-  // `BEGIN statements END`: the body of a component, statements separated by `;`.
+  // `BEGIN statements END`: the body of a component or tool, statements separated by `;`.
   component_body: $ => seq(kw("BEGIN"), repeat(seq($._stmt, optional(";"))), kw("END")),
 
   // `OVER name` of a window function: the name by which its body reads the window of a call.
@@ -145,7 +147,7 @@ export default {
   create_constant_stmt: $ =>
     stmt(create($), kw("CONSTANT"), ifNotExists(), field("name", $.path), "=", $._expr, optional($.options)),
 
-  // `CREATE [OR REPLACE] [TEMP] EXTERNAL TABLE [IF NOT EXISTS] name [(columns)]
+  // `CREATE [OR REPLACE] [PUBLIC | PRIVATE] EXTERNAL TABLE [IF NOT EXISTS] name [(columns)]
   // [WITH PARTITION COLUMNS [(columns)]] OPTIONS (...)`
   create_external_table_stmt: $ =>
     stmt(
@@ -159,7 +161,7 @@ export default {
       $.options,
     ),
 
-  // `CREATE [OR REPLACE] [TEMP] [RECURSIVE] VIEW [IF NOT EXISTS] name [OPTIONS (...)] AS query`
+  // `CREATE [OR REPLACE] [PUBLIC | PRIVATE] [RECURSIVE] VIEW [IF NOT EXISTS] name [OPTIONS (...)] AS query`
   create_view_stmt: $ =>
     stmt(
       create($),
@@ -172,27 +174,23 @@ export default {
       $.query,
     ),
 
-  // `CREATE [OR REPLACE] SCHEMA [IF NOT EXISTS] name [OPTIONS (...)]`
+  // `CREATE [OR REPLACE] [PUBLIC | PRIVATE] SCHEMA [IF NOT EXISTS] name [OPTIONS (...)]`
   create_schema_stmt: $ =>
     stmt(create($), kw("SCHEMA"), ifNotExists(), field("name", $.path), optional($.options)),
 
-  // `LOAD DATA {OVERWRITE | INTO} [TEMP TABLE] name [(columns)] [OPTIONS (...)] FROM FILES (...)
-  // [WITH PARTITION COLUMNS [(columns)]]`. `TEMP` and `TEMPORARY` are a scope before `TABLE`,
-  // and a table's name otherwise.
+  // `LOAD DATA {OVERWRITE | INTO} name [(columns)] [OPTIONS (...)] FROM FILES (...)
+  // [WITH PARTITION COLUMNS [(columns)]]`
   load_data_stmt: $ =>
     stmt(
       kw("LOAD"),
       kw("DATA"),
       field("mode", choice(kw("OVERWRITE"), kw("INTO"))),
-      optional(seq(field("scope", choice(kw("TEMP"), kw("TEMPORARY"))), kw("TABLE"))),
-      field("name", alias(choice($._table_path, $._scope_word_path), $.path)),
+      field("name", alias($._table_path, $.path)),
       optional($.column_list),
       optional($.options),
       $.from_files,
       optional($.partition_columns),
     ),
-  _scope_word_path: $ => seq(alias($._scope_word, $.name_ref), optional($._path_names)),
-  _scope_word: $ => choice(kwAsName($, "TEMP"), kwAsName($, "TEMPORARY")),
 
   // `FROM FILES (name = value, ...)`: the options of the files that a `LOAD DATA` reads.
   from_files: $ => seq(kw("FROM"), kw("FILES"), "(", commaSep($.option_entry), ")"),
@@ -207,7 +205,7 @@ export default {
   // `name type [NOT NULL] [OPTIONS (...)]`
   column_def: $ => seq($.name, $._type, optional(seq(kw("NOT"), kw("NULL"))), optional($.options)),
 
-  // `ALTER TABLE name ALTER COLUMN column SET OPTIONS (...), ...`, in a data script, the one
+  // `ALTER TABLE name ALTER COLUMN column SET OPTIONS (...), ...`, in a module, the one
   // action of GoogleSQL's `ALTER TABLE` that avenger-sql takes. Its actions take no trailing
   // comma.
   alter_table_stmt: $ =>
@@ -219,7 +217,7 @@ export default {
       repeat(seq(",", $.alter_column)),
     ),
 
-  // `ALTER VIEW name ALTER COLUMN column SET OPTIONS (...), ...`, in a data script, which sets
+  // `ALTER VIEW name ALTER COLUMN column SET OPTIONS (...), ...`, in a module, which sets
   // the options of the columns of a view as `ALTER TABLE` sets those of a table.
   alter_view_stmt: $ =>
     stmt(
