@@ -177,6 +177,9 @@
 (declare_stmt
   (name) @variable)
 
+(create_event_stream_stmt
+  (name) @type)
+
 (pattern_definition
   (name) @variable)
 
@@ -481,6 +484,7 @@
   "ELSE"
   "ELSEIF"
   "END"
+  "EVENT"
   "EXCEPT"
   "EXCLUDE"
   "EXISTS"
@@ -541,6 +545,7 @@
   "PARTITION"
   "PAST"
   "PATTERN"
+  "PER"
   "PERCENT"
   "PIVOT"
   "PRECEDING"
@@ -564,6 +569,7 @@
   "SETS"
   "SKIP"
   "SOME"
+  "STREAM"
   "STRICT"
   "STRUCT"
   "TABLE"

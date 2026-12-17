@@ -458,3 +458,170 @@ FROM u |> SELECT n
             (path
               (name_ref
                 (identifier)))))))))
+
+========================================================================
+A stream query without parentheses
+========================================================================
+
+CREATE EVENT STREAM lost AS FROM t;
+FROM u;
+
+---
+
+(source_file
+  (ERROR
+    (name
+      (identifier)))
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier))))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier))))))))
+
+========================================================================
+A stream query without a closing parenthesis
+========================================================================
+
+CREATE EVENT STREAM lost AS (FROM t;
+FROM u;
+
+---
+
+(source_file
+  (script
+    (create_event_stream_stmt
+      name: (name
+        (identifier))
+      (paren_query
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier))))))
+        (MISSING ")")))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier))))))))
+
+========================================================================
+A completed match without measures
+========================================================================
+
+CREATE EVENT STREAM broken AS (FROM t |> MATCH_RECOGNIZE (PATTERN (a) DEFINE a AS TRUE));
+FROM u;
+
+---
+
+(source_file
+  (script
+    (create_event_stream_stmt
+      name: (name
+        (identifier))
+      (paren_query
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier))))))
+        (ERROR
+          (ERROR
+            (identifier))
+          (identifier)
+          (identifier))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier))))))))
+
+========================================================================
+A stream declaration without a name
+========================================================================
+
+CREATE EVENT STREAM ;
+FROM u;
+
+---
+
+(source_file
+  (ERROR)
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier))))))))
+
+========================================================================
+A stream declaration with a scope modifier
+========================================================================
+
+CREATE PUBLIC EVENT STREAM s AS (FROM t);
+FROM u;
+
+---
+
+(source_file
+  (script
+    (create_event_stream_stmt
+      (ERROR)
+      name: (name
+        (identifier))
+      (paren_query
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier))))))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier))))))))
+
+========================================================================
+Live output without a pattern
+========================================================================
+
+CREATE EVENT STREAM s AS (FROM t |> MATCH_RECOGNIZE (ALL ROWS PER MATCH));
+FROM u;
+
+---
+
+(source_file
+  (script
+    (create_event_stream_stmt
+      name: (name
+        (identifier))
+      (paren_query
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier))))))
+        (ERROR
+          (all_rows_per_match))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier))))))))

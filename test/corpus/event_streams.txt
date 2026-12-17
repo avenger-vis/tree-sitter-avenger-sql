@@ -1,0 +1,505 @@
+========================================================================
+A completed match in input order
+========================================================================
+
+CREATE EVENT STREAM drags AS (
+  FROM avenger.events
+  |> MATCH_RECOGNIZE (
+    MEASURES LAST(release.px) AS x
+    PATTERN (press release)
+    DEFINE press AS down, release AS up
+  )
+);
+
+---
+
+(source_file
+  (script
+    (create_event_stream_stmt
+      (name
+        (identifier))
+      (paren_query
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier))
+                (name_ref
+                  (identifier)))))
+          (pipe_match_recognize
+            (match_recognize_clause
+              (measures
+                (measure
+                  (call_expr
+                    (path
+                      (name_ref
+                        (identifier)))
+                    (arg_list
+                      (arg
+                        (path_expr
+                          (path
+                            (name_ref
+                              (identifier))
+                            (name_ref
+                              (identifier)))))))
+                  (name
+                    (identifier))))
+              (row_pattern
+                (pattern_alternation
+                  (pattern_sequence
+                    (pattern_variable
+                      (name_ref
+                        (identifier)))
+                    (pattern_variable
+                      (name_ref
+                        (identifier))))))
+              (define
+                (pattern_definition
+                  (name
+                    (identifier))
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier)))))
+                (pattern_definition
+                  (name
+                    (identifier))
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier)))))))))))))
+
+========================================================================
+A live match with a classifier
+========================================================================
+
+CREATE EVENT STREAM scrub AS (
+  FROM pointer
+  |> MATCH_RECOGNIZE (
+    MEASURES CLASSIFIER() AS phase
+    ALL ROWS PER MATCH
+    PATTERN (press motion*)
+    DEFINE press AS down, motion AS moving
+  )
+);
+
+---
+
+(source_file
+  (script
+    (create_event_stream_stmt
+      (name
+        (identifier))
+      (paren_query
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier)))))
+          (pipe_match_recognize
+            (match_recognize_clause
+              (measures
+                (measure
+                  (call_expr
+                    (path
+                      (name_ref
+                        (identifier)))
+                    (arg_list))
+                  (name
+                    (identifier))))
+              (all_rows_per_match)
+              (row_pattern
+                (pattern_alternation
+                  (pattern_sequence
+                    (pattern_variable
+                      (name_ref
+                        (identifier)))
+                    (pattern_variable
+                      (name_ref
+                        (identifier))
+                      (quantifier)))))
+              (define
+                (pattern_definition
+                  (name
+                    (identifier))
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier)))))
+                (pattern_definition
+                  (name
+                    (identifier))
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier)))))))))))))
+
+========================================================================
+A live match without measures
+========================================================================
+
+create event /* local */ stream `hover changes` as (
+  from pointer
+  |> match_recognize (
+    all rows per match
+    pattern (changed)
+    define changed as target is distinct from prev(target)
+  )
+);
+
+---
+
+(source_file
+  (script
+    (create_event_stream_stmt
+      (comment)
+      (name
+        (quoted_identifier))
+      (paren_query
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier)))))
+          (pipe_match_recognize
+            (match_recognize_clause
+              (all_rows_per_match)
+              (row_pattern
+                (pattern_alternation
+                  (pattern_sequence
+                    (pattern_variable
+                      (name_ref
+                        (identifier))))))
+              (define
+                (pattern_definition
+                  (name
+                    (identifier))
+                  (is_distinct_expr
+                    (path_expr
+                      (path
+                        (name_ref
+                          (identifier))))
+                    (call_expr
+                      (path
+                        (name_ref
+                          (identifier)))
+                      (arg_list
+                        (arg
+                          (path_expr
+                            (path
+                              (name_ref
+                                (identifier)))))))))))))))))
+
+========================================================================
+Stream readers use ordinary table function arguments
+========================================================================
+
+CREATE EVENT STREAM actions AS (FROM MERGE_EVENTS(drags, `key steps`));
+SET steps = ARRAY(FROM NEW_EVENTS(actions) |> SELECT delta);
+FROM avenger.new_events;
+
+---
+
+(source_file
+  (script
+    (create_event_stream_stmt
+      (name
+        (identifier))
+      (paren_query
+        (query
+          (from_clause
+            (tvf_source
+              (path
+                (name_ref
+                  (identifier)))
+              (arg_list
+                (arg
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier)))))
+                (arg
+                  (path_expr
+                    (path
+                      (name_ref
+                        (quoted_identifier)))))))))))
+    (set_stmt
+      (name_ref
+        (identifier))
+      (array_subquery_expr
+        (paren_query
+          (query
+            (from_clause
+              (tvf_source
+                (path
+                  (name_ref
+                    (identifier)))
+                (arg_list
+                  (arg
+                    (path_expr
+                      (path
+                        (name_ref
+                          (identifier))))))))
+            (pipe_select
+              (select_item
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier))
+            (name_ref
+              (identifier))))))))
+
+========================================================================
+Local streams in the bodies of a component and a tool
+========================================================================
+
+MODULE gestures;
+CREATE PUBLIC COMPONENT pager() BEGIN
+  CREATE EVENT STREAM taps AS (FROM avenger.events);
+  FROM pages;
+END;
+CREATE PRIVATE TOOL brush() BEGIN
+  CREATE EVENT STREAM taps AS (FROM avenger.events);
+  FROM marks;
+END;
+
+---
+
+(source_file
+  (module
+    (module_stmt
+      (path
+        (name_ref
+          (identifier))))
+    (create_component_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (param_list)
+      (component_body
+        (create_event_stream_stmt
+          (name
+            (identifier))
+          (paren_query
+            (query
+              (from_clause
+                (table_source
+                  (path
+                    (name_ref
+                      (identifier))
+                    (name_ref
+                      (identifier))))))))
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier))))))))
+    (create_component_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (param_list)
+      (component_body
+        (create_event_stream_stmt
+          (name
+            (identifier))
+          (paren_query
+            (query
+              (from_clause
+                (table_source
+                  (path
+                    (name_ref
+                      (identifier))
+                    (name_ref
+                      (identifier))))))))
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier))))))))))
+
+========================================================================
+Stream words as names and named arguments
+========================================================================
+
+CREATE EVENT STREAM stream AS (FROM event.stream);
+FROM event AS stream |> SELECT stream.event, per, match, classifier, f(event => 1, stream => 2);
+
+---
+
+(source_file
+  (script
+    (create_event_stream_stmt
+      (name
+        (identifier))
+      (paren_query
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier))
+                (name_ref
+                  (identifier))))))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))
+          (alias
+            (name
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier))
+              (name_ref
+                (identifier)))))
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))
+        (select_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (named_arg
+                (name_ref
+                  (identifier))
+                (literal
+                  (integer)))
+              (named_arg
+                (name_ref
+                  (identifier))
+                (literal
+                  (integer))))))))))
+
+========================================================================
+Keep the partition and order clauses separate from live output
+========================================================================
+
+FROM t MATCH_RECOGNIZE (
+  PARTITION BY k ORDER BY seq ALL ROWS PER MATCH
+  PATTERN (a) DEFINE a AS ok
+);
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (match_recognize_source
+          (table_source
+            (path
+              (name_ref
+                (identifier))))
+          (match_recognize_clause
+            (partition_by
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))
+            (order_by
+              (order_key
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))
+            (all_rows_per_match)
+            (row_pattern
+              (pattern_alternation
+                (pattern_sequence
+                  (pattern_variable
+                    (name_ref
+                      (identifier))))))
+            (define
+              (pattern_definition
+                (name
+                  (identifier))
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))))))
+
+========================================================================
+A partition ending at measures without an order clause
+========================================================================
+
+FROM t |> MATCH_RECOGNIZE (
+  PARTITION BY k MEASURES MAX(x) AS peak
+  PATTERN (a) DEFINE a AS ok
+);
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_match_recognize
+        (match_recognize_clause
+          (partition_by
+            (path_expr
+              (path
+                (name_ref
+                  (identifier)))))
+          (measures
+            (measure
+              (call_expr
+                (path
+                  (name_ref
+                    (identifier)))
+                (arg_list
+                  (arg
+                    (path_expr
+                      (path
+                        (name_ref
+                          (identifier)))))))
+              (name
+                (identifier))))
+          (row_pattern
+            (pattern_alternation
+              (pattern_sequence
+                (pattern_variable
+                  (name_ref
+                    (identifier))))))
+          (define
+            (pattern_definition
+              (name
+                (identifier))
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))))))))

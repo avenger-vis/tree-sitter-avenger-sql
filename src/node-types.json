@@ -408,6 +408,10 @@
         "named": true
       },
       {
+        "type": "create_event_stream_stmt",
+        "named": true
+      },
+      {
         "type": "create_external_table_stmt",
         "named": true
       },
@@ -536,6 +540,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "all_rows_per_match",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "alter_column",
@@ -1339,6 +1348,32 @@
         },
         {
           "type": "options",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "create_event_stream_stmt",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "name",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "paren_query",
           "named": true
         }
       ]
@@ -2618,6 +2653,10 @@
         },
         {
           "type": "alias",
+          "named": true
+        },
+        {
+          "type": "all_rows_per_match",
           "named": true
         },
         {
@@ -5200,6 +5239,10 @@
     "named": false
   },
   {
+    "type": "EVENT",
+    "named": false
+  },
+  {
     "type": "EXCEPT",
     "named": false
   },
@@ -5448,6 +5491,10 @@
     "named": false
   },
   {
+    "type": "PER",
+    "named": false
+  },
+  {
     "type": "PERCENT",
     "named": false
   },
@@ -5537,6 +5584,10 @@
   },
   {
     "type": "SOME",
+    "named": false
+  },
+  {
+    "type": "STREAM",
     "named": false
   },
   {
