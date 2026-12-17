@@ -644,3 +644,14 @@ FROM u;
           (path
             (name_ref
               (identifier))))))))
+
+========================================================================
+Pipe CASE requires an END before the next operator
+:error
+========================================================================
+
+FROM t |> CASE WHEN flag THEN () |> LIMIT 2
+
+---
+
+(source_file)
