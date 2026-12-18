@@ -209,9 +209,6 @@
 (braced_field (name) @property)
 (braced_field ":" @punctuation.delimiter)
 (alias_param (name) @type)
-(alias_param_list ["<" ">"] @punctuation.bracket)
-(type_args ["<" ">"] @punctuation.bracket)
-(named_type (name_ref) @type . (type_args))
 (generic_param (name) @type)
 (generic_param ":" @punctuation.delimiter)
 (type_test_expr (path_expr (path (name_ref) @type)))
@@ -228,7 +225,8 @@
 ; The names that refer to definitions
 
 (named_type (name_ref) @namespace ".")
-((named_type (name_ref) @type.builtin)
+(named_type (name_ref) @type . (type_args))
+((named_type (name_ref) @type.builtin . (type_params)? .)
   (#match? @type.builtin "^([iI][nN][tT]64|[fF][lL][oO][aA][tT]64|[nN][uU][mM][eE][rR][iI][cC]|[dD][eE][cC][iI][mM][aA][lL]|[bB][iI][gG][nN][uU][mM][eE][rR][iI][cC]|[bB][iI][gG][dD][eE][cC][iI][mM][aA][lL]|[bB][oO][oO][lL]|[sS][tT][rR][iI][nN][gG]|[bB][yY][tT][eE][sS]|[dD][aA][tT][eE]|[tT][iI][mM][eE]|[dD][aA][tT][eE][tT][iI][mM][eE]|[tT][iI][mM][eE][sS][tT][aA][mM][pP]|[iI][nN][tT][eE][rR][vV][aA][lL]|[sS][eE][lL][eE][cC][tT][iI][oO][nN]|[jJ][sS][oO][nN])$"))
 ((named_type (name_ref) @type .)
   (#not-match? @type "^([iI][nN][tT]64|[fF][lL][oO][aA][tT]64|[nN][uU][mM][eE][rR][iI][cC]|[dD][eE][cC][iI][mM][aA][lL]|[bB][iI][gG][nN][uU][mM][eE][rR][iI][cC]|[bB][iI][gG][dD][eE][cC][iI][mM][aA][lL]|[bB][oO][oO][lL]|[sS][tT][rR][iI][nN][gG]|[bB][yY][tT][eE][sS]|[dD][aA][tT][eE]|[tT][iI][mM][eE]|[dD][aA][tT][eE][tT][iI][mM][eE]|[tT][iI][mM][eE][sS][tT][aA][mM][pP]|[iI][nN][tT][eE][rR][vV][aA][lL]|[sS][eE][lL][eE][cC][tT][iI][oO][nN]|[jJ][sS][oO][nN])$"))
