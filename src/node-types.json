@@ -46,6 +46,10 @@
         "named": true
       },
       {
+        "type": "braced_expr",
+        "named": true
+      },
+      {
         "type": "call_expr",
         "named": true
       },
@@ -437,6 +441,10 @@
       },
       {
         "type": "create_table_stmt",
+        "named": true
+      },
+      {
+        "type": "create_type_stmt",
         "named": true
       },
       {
@@ -932,6 +940,59 @@
     }
   },
   {
+    "type": "braced_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "braced_fields",
+          "named": true
+        },
+        {
+          "type": "named_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "braced_field",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "_expr",
+          "named": true
+        },
+        {
+          "type": "name",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "braced_fields",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "braced_field",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "by_name",
     "named": true,
     "fields": {},
@@ -987,6 +1048,10 @@
           },
           {
             "type": "bin_expr",
+            "named": true
+          },
+          {
+            "type": "braced_expr",
             "named": true
           },
           {
@@ -1634,6 +1699,50 @@
     }
   },
   {
+    "type": "create_type_stmt",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "path",
+            "named": true
+          }
+        ]
+      },
+      "scope": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "PRIVATE",
+            "named": false
+          },
+          {
+            "type": "PUBLIC",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "_type",
+          "named": true
+        },
+        {
+          "type": "options",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "create_view_stmt",
     "named": true,
     "fields": {
@@ -1908,6 +2017,10 @@
         },
         {
           "type": "bin_expr",
+          "named": true
+        },
+        {
+          "type": "braced_expr",
           "named": true
         },
         {
@@ -4550,6 +4663,10 @@
           "named": true
         },
         {
+          "type": "braced_fields",
+          "named": true
+        },
+        {
           "type": "struct_field",
           "named": true
         }
@@ -5026,6 +5143,10 @@
         },
         {
           "type": "bin_expr",
+          "named": true
+        },
+        {
+          "type": "braced_expr",
           "named": true
         },
         {
@@ -5717,6 +5838,10 @@
   },
   {
     "type": "NATURAL",
+    "named": false
+  },
+  {
+    "type": "NEW",
     "named": false
   },
   {

@@ -1,0 +1,132 @@
+=================
+Aliases and named fields
+=================
+
+MODULE geometry;
+CREATE PUBLIC TYPE Vec2 AS STRUCT<x FLOAT64, y FLOAT64>;
+CREATE PUBLIC FUNCTION offset_point(p geometry.Vec2) RETURNS Vec2 AS (
+    NEW geometry.Vec2 { x: p.x + 1, y: p.y }
+);
+CREATE PRIVATE CONSTANT points = ARRAY<Vec2>[{ x: 1, y: 2 }];
+CREATE PRIVATE CONSTANT sample = STRUCT { a: 1 };
+CREATE PRIVATE CONSTANT typed = STRUCT<a INT64> { a: 1 };
+
+---
+
+(source_file
+  (module
+    (module_stmt
+      (path
+        (name_ref
+          (identifier))))
+    (create_type_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (struct_type
+        (struct_field
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (struct_field
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))))
+    (create_function_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))
+            (name_ref
+              (identifier)))))
+      (returns_clause
+        (named_type
+          (name_ref
+            (identifier))))
+      (function_body
+        (braced_expr
+          (named_type
+            (name_ref
+              (identifier))
+            (name_ref
+              (identifier)))
+          (braced_fields
+            (braced_field
+              (name
+                (identifier))
+              (bin_expr
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))
+                    (name_ref
+                      (identifier))))
+                (literal
+                  (integer))))
+            (braced_field
+              (name
+                (identifier))
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier))
+                  (name_ref
+                    (identifier)))))))))
+    (create_constant_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (array_expr
+        (named_type
+          (name_ref
+            (identifier)))
+        (braced_expr
+          (braced_fields
+            (braced_field
+              (name
+                (identifier))
+              (literal
+                (integer)))
+            (braced_field
+              (name
+                (identifier))
+              (literal
+                (integer)))))))
+    (create_constant_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (struct_expr
+        (braced_fields
+          (braced_field
+            (name
+              (identifier))
+            (literal
+              (integer))))))
+    (create_constant_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (struct_expr
+        (struct_field
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (braced_fields
+          (braced_field
+            (name
+              (identifier))
+            (literal
+              (integer))))))))

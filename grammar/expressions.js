@@ -67,6 +67,7 @@ const EXPRESSIONS = [
   "extract_expr",
   "array_expr",
   "struct_expr",
+  "braced_expr",
   "tuple_expr",
   "paren_expr",
   "call_expr",
@@ -146,7 +147,6 @@ export default {
     );
   },
 
-  // Avenger analysis restricts type predicates to pipe IF conditions.
   type_test_expr: $ =>
     prec.left(PREC.comparison, seq($._expr, kw("IS"), optional(kw("NOT")), $._type)),
 
@@ -264,7 +264,12 @@ export default {
 
   // `STRUCT[<fields>](values)`
   struct_expr: $ =>
-    seq(kw("STRUCT"), optional(seq("<", commaSep($.struct_field), ">")), "(", commaSep($.aliased_expr), ")"),
+    seq(kw("STRUCT"), optional(seq("<", commaSep($.struct_field), ">")),
+      choice(seq("(", commaSep($.aliased_expr), ")"), $.braced_fields)),
+
+  braced_expr: $ => seq(optional(seq(kw("NEW"), $.named_type)), $.braced_fields),
+  braced_fields: $ => seq("{", commaSep($.braced_field), "}"),
+  braced_field: $ => seq($.name, ":", $._expr),
 
   // `(a, b, ...)`: a tuple, which has a comma.
   tuple_expr: $ => seq("(", $._expr, ",", commaSep($._expr), ")"),
