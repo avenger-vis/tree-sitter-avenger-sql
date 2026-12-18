@@ -3,6 +3,11 @@
 ; function that formats or parses, and the Typst markup and format patterns of charts. The escape
 ; sequences of a string stay out of the injected text.
 
+; Only inline function bodies contain JavaScript.
+(js_inline
+  (string (string_content) @injection.content)
+  (#set! injection.language "javascript"))
+
 (typed_literal
   "JSON"
   (string

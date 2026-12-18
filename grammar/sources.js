@@ -166,7 +166,7 @@ export default {
   path_list: $ => choice($.path, seq("(", commaSep1($.path), ")")),
 
   // `(name, ...)`
-  name_list: $ => seq("(", commaSep($.name_ref), ")"),
+  name_list: $ => seq("(", commaSep(choice($.name_ref,$.column_name,$.columns_ref)), ")"),
 
   // A table's path, whose first name can hold single dashes without spaces, as in
   // `my-project.dataset.table`. A part after a dash is a name or a number, and in

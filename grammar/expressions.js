@@ -56,6 +56,7 @@ const EXPRESSIONS = [
   "prefix_expr",
   "bin_expr",
   "is_expr",
+  "type_test_expr",
   "is_distinct_expr",
   "between_expr",
   "in_expr",
@@ -144,6 +145,10 @@ export default {
       level(PREC.multiplicative, choice("*", "/")),
     );
   },
+
+  // Avenger analysis restricts type predicates to pipe IF conditions.
+  type_test_expr: $ =>
+    prec.left(PREC.comparison, seq($._expr, kw("IS"), optional(kw("NOT")), $._type)),
 
   // `x IS [NOT] {NULL | TRUE | FALSE | UNKNOWN}`
   is_expr: $ =>

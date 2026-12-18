@@ -156,10 +156,8 @@ FROM `my-project`.sales.orders AS o JOIN customers c USING (customer_id)
 --                                 ^ type.builtin
 --                                                     ^ property
 --                                                                      ^ property
-CREATE TABLE FUNCTION f(t TABLE<id INT64>) AS FROM t;
+CREATE TABLE FUNCTION f(t ANY TABLE) AS FROM t;
 --                      ^ variable.parameter
---                              ^ variable
---                                 ^ type.builtin
 
 -- A component, the modes of its parameters, and its words as names
 CREATE COMPONENT component(OUT out INT64, INOUT inout BOOL, IN begin INT64)

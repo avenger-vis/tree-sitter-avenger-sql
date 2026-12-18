@@ -646,7 +646,7 @@ CREATE AGGREGATE FUNCTION g(x FLOAT64) OPTIONS (description = 'g') AS (SUM(x))
 CREATE TABLE FUNCTION
 ========================================================================
 
-CREATE TABLE FUNCTION h(t TABLE<a INT64,>, u ANY TABLE) RETURNS TABLE<a INT64> AS FROM t
+CREATE TABLE FUNCTION h(t ANY TABLE, u ANY TABLE) RETURNS TABLE<a INT64> AS FROM t
 
 ---
 
@@ -660,13 +660,7 @@ CREATE TABLE FUNCTION h(t TABLE<a INT64,>, u ANY TABLE) RETURNS TABLE<a INT64> A
         (parameter
           (name
             (identifier))
-          (table_type
-            (struct_field
-              (name
-                (identifier))
-              (named_type
-                (name_ref
-                  (identifier))))))
+          (any_table))
         (parameter
           (name
             (identifier))
