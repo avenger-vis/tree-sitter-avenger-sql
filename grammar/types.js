@@ -1,8 +1,11 @@
 // Types: a type by its name, `ARRAY<...>`, `STRUCT<...>`, and `RANGE<...>`.
 
-import { commaSep, kw } from "./helpers.js";
+import { commaSep, commaSep1, kw } from "./helpers.js";
 
 export default {
+  generic_list: $ => seq("<", commaSep1($.generic_param), ">"),
+  generic_param: $ => seq($.name, optional(seq(":", $._type, repeat(seq("|", $._type))))),
+
   _type: $ => choice($.named_type, $.array_type, $.struct_type, $.range_type),
 
   // A type by its name, such as `INT64` or `STRING(10)`, or `INTERVAL`. A type can end a
