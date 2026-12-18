@@ -147,7 +147,6 @@ export default {
     );
   },
 
-  // Avenger analysis restricts type predicates to pipe IF conditions.
   type_test_expr: $ =>
     prec.left(PREC.comparison, seq($._expr, kw("IS"), optional(kw("NOT")), $._type)),
 
