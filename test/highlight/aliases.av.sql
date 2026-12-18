@@ -6,3 +6,5 @@ CREATE PUBLIC FUNCTION offset_point(p geometry.Vec2) RETURNS Vec2 AS (
 CREATE PRIVATE CONSTANT points = ARRAY<Vec2>[{ x: 1, y: 2 }];
 CREATE PRIVATE CONSTANT sample = STRUCT { a: 1 };
 CREATE PRIVATE CONSTANT typed = STRUCT<a INT64> { a: 1 };
+CREATE PUBLIC TYPE Point<Coord = FLOAT64> AS STRUCT<x Coord, y Coord>;
+CREATE PRIVATE CONSTANT pixel = NEW geometry.Point<INT64> { x: 1, y: 2 };

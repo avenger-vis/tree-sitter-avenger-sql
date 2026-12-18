@@ -152,7 +152,7 @@ export default {
   caller_window: $ => seq(kw("OVER"), $.name),
 
   create_type_stmt: $ =>
-    stmt(create($), kw("TYPE"), field("name", $.path), kw("AS"), $._type, optional($.options)),
+    stmt(create($), kw("TYPE"), field("name", $.path), optional($.alias_param_list), kw("AS"), $._type, optional($.options)),
 
   // A module constant may carry a description.
   create_constant_stmt: $ =>
@@ -277,7 +277,8 @@ export default {
   any_table: $ => seq(kw("ANY"), kw("TABLE")),
 
   // `TABLE<name type, ...>`
-  table_type: $ => seq(kw("TABLE"), "<", commaSep(choice($.struct_field, $.return_star, $.named_result)), ">"),
+  // TABLE<...> in RETURNS is a schema, even for a single unnamed type.
+  table_type: $ => prec(1, seq(kw("TABLE"), "<", commaSep(choice($.struct_field, $.return_star, $.named_result)), ">")),
   return_star: $ => seq($.name_ref, ".", "*", optional($.except_list)),
   named_result: $ => seq($.column_name, $._type),
   column_name: $ => seq(kw("COLUMN"), "(", $.name_ref, ")"),
