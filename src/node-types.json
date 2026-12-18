@@ -216,10 +216,6 @@
       {
         "type": "selector_type",
         "named": true
-      },
-      {
-        "type": "table_type",
-        "named": true
       }
     ]
   },

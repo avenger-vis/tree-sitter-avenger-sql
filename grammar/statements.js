@@ -265,7 +265,7 @@ export default {
   // after them rules out a mode.
   _mode_name: $ => choice(kwAsName($, "OUT"), kwAsName($, "INOUT")),
 
-  _param_type: $ => choice($._type, $.any_type, $.any_table, $.table_type, $.selector_type, $.output_name_type),
+  _param_type: $ => choice($._type, $.any_type, $.any_table, $.selector_type, $.output_name_type),
 
   // `ANY TYPE` and `ANY TABLE`
   any_type: $ => seq(kw("ANY"), kw("TYPE")),
