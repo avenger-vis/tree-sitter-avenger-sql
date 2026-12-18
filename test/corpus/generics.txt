@@ -163,3 +163,155 @@ END;
                 (path
                   (name_ref
                     (identifier)))))))))))
+
+=============================
+Type alias parameters, defaults and arguments
+=============================
+
+CREATE TYPE Pair<X, Y = g.Vec<DATE>> AS STRUCT<V<X>, y g.Vec<Y>>;
+CREATE FUNCTION swap<T>(p g.Vec<T>) RETURNS g.Vec<T> AS (NEW g.Vec<T> {y:p.x, x:p.y});
+FROM one_row |> SELECT CAST(NULL AS A<B<C<INT64>>>), 8 >> 2, 2 <> 1;
+
+---
+
+(source_file
+  (script
+    (create_type_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (alias_param_list
+        (alias_param
+          (name
+            (identifier)))
+        (alias_param
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))
+            (name_ref
+              (identifier))
+            (type_args
+              (named_type
+                (name_ref
+                  (identifier)))))))
+      (struct_type
+        (struct_field
+          (named_type
+            (name_ref
+              (identifier))
+            (type_args
+              (named_type
+                (name_ref
+                  (identifier))))))
+        (struct_field
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))
+            (name_ref
+              (identifier))
+            (type_args
+              (named_type
+                (name_ref
+                  (identifier))))))))
+    (create_function_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (generic_list
+        (generic_param
+          (name
+            (identifier))))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))
+            (name_ref
+              (identifier))
+            (type_args
+              (named_type
+                (name_ref
+                  (identifier)))))))
+      (returns_clause
+        (named_type
+          (name_ref
+            (identifier))
+          (name_ref
+            (identifier))
+          (type_args
+            (named_type
+              (name_ref
+                (identifier))))))
+      (function_body
+        (braced_expr
+          (named_type
+            (name_ref
+              (identifier))
+            (name_ref
+              (identifier))
+            (type_args
+              (named_type
+                (name_ref
+                  (identifier)))))
+          (braced_fields
+            (braced_field
+              (name
+                (identifier))
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier))
+                  (name_ref
+                    (identifier)))))
+            (braced_field
+              (name
+                (identifier))
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier))
+                  (name_ref
+                    (identifier)))))))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (cast_expr
+            (literal)
+            (named_type
+              (name_ref
+                (identifier))
+              (type_args
+                (named_type
+                  (name_ref
+                    (identifier))
+                  (type_args
+                    (named_type
+                      (name_ref
+                        (identifier))
+                      (type_args
+                        (named_type
+                          (name_ref
+                            (identifier)))))))))))
+        (select_item
+          (bin_expr
+            (literal
+              (integer))
+            (literal
+              (integer))))
+        (select_item
+          (bin_expr
+            (literal
+              (integer))
+            (literal
+              (integer))))))))
