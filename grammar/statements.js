@@ -43,6 +43,7 @@ export default {
       $.create_function_stmt,
       $.create_component_stmt,
       $.create_constant_stmt,
+      $.create_type_stmt,
       $.create_external_table_stmt,
       $.create_view_stmt,
       $.create_schema_stmt,
@@ -150,8 +151,10 @@ export default {
   // avenger-sql's analysis checks that an aggregate or a table function takes none.
   caller_window: $ => seq(kw("OVER"), $.name),
 
-  // `CREATE {PUBLIC | PRIVATE} CONSTANT name = value [OPTIONS (...)]`, in a module. The options
-  // are beyond GoogleSQL.
+  create_type_stmt: $ =>
+    stmt(create($), kw("TYPE"), field("name", $.path), kw("AS"), $._type, optional($.options)),
+
+  // A module constant may carry a description.
   create_constant_stmt: $ =>
     stmt(create($), kw("CONSTANT"), ifNotExists(), field("name", $.path), "=", $._expr, optional($.options)),
 

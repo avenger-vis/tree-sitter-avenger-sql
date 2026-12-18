@@ -205,6 +205,9 @@
 (caller_window
   (name) @label)
 
+(create_type_stmt (path (name_ref) @type))
+(braced_field (name) @property)
+(braced_field ":" @punctuation.delimiter)
 (generic_param (name) @type)
 (generic_param ":" @punctuation.delimiter)
 (type_test_expr (path_expr (path (name_ref) @type)))
@@ -370,6 +373,7 @@
   (assignment (path_expr (path . (name_ref) @variable)))
   (between_expr (path_expr (path . (name_ref) @variable)))
   (bin_expr (path_expr (path . (name_ref) @variable)))
+  (braced_field (path_expr (path . (name_ref) @variable)))
   (call_limit (path_expr (path . (name_ref) @variable)))
   (call_where (path_expr (path . (name_ref) @variable)))
   (case_expr (path_expr (path . (name_ref) @variable)))
@@ -537,6 +541,7 @@
   "MODULE"
   "NAME"
   "NATURAL"
+  "NEW"
   "NEXT"
   "NOT"
   "NULLS"

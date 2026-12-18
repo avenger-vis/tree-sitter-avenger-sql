@@ -67,6 +67,7 @@ const EXPRESSIONS = [
   "extract_expr",
   "array_expr",
   "struct_expr",
+  "braced_expr",
   "tuple_expr",
   "paren_expr",
   "call_expr",
@@ -264,7 +265,12 @@ export default {
 
   // `STRUCT[<fields>](values)`
   struct_expr: $ =>
-    seq(kw("STRUCT"), optional(seq("<", commaSep($.struct_field), ">")), "(", commaSep($.aliased_expr), ")"),
+    seq(kw("STRUCT"), optional(seq("<", commaSep($.struct_field), ">")),
+      choice(seq("(", commaSep($.aliased_expr), ")"), $.braced_fields)),
+
+  braced_expr: $ => seq(optional(seq(kw("NEW"), $.named_type)), $.braced_fields),
+  braced_fields: $ => seq("{", commaSep($.braced_field), "}"),
+  braced_field: $ => seq($.name, ":", $._expr),
 
   // `(a, b, ...)`: a tuple, which has a comma.
   tuple_expr: $ => seq("(", $._expr, ",", commaSep($._expr), ")"),
