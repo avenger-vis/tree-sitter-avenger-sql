@@ -126,6 +126,10 @@
         "named": true
       },
       {
+        "type": "type_test_expr",
+        "named": true
+      },
+      {
         "type": "typed_literal",
         "named": true
       },
@@ -1066,6 +1070,10 @@
             "named": true
           },
           {
+            "type": "type_test_expr",
+            "named": true
+          },
+          {
             "type": "typed_literal",
             "named": true
           },
@@ -1329,6 +1337,10 @@
           "named": true
         },
         {
+          "type": "generic_list",
+          "named": true
+        },
+        {
           "type": "options",
           "named": true
         },
@@ -1496,6 +1508,10 @@
         },
         {
           "type": "function_body",
+          "named": true
+        },
+        {
+          "type": "generic_list",
           "named": true
         },
         {
@@ -1975,6 +1991,10 @@
           "named": true
         },
         {
+          "type": "type_test_expr",
+          "named": true
+        },
+        {
           "type": "typed_literal",
           "named": true
         },
@@ -2089,6 +2109,40 @@
         },
         {
           "type": "query",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "generic_list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "generic_param",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "generic_param",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "_type",
+          "named": true
+        },
+        {
+          "type": "name",
           "named": true
         }
       ]
@@ -4741,6 +4795,25 @@
     }
   },
   {
+    "type": "type_test_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "_expr",
+          "named": true
+        },
+        {
+          "type": "_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "typed_literal",
     "named": true,
     "fields": {},
@@ -5044,6 +5117,10 @@
           "named": true
         },
         {
+          "type": "type_test_expr",
+          "named": true
+        },
+        {
           "type": "typed_literal",
           "named": true
         },
@@ -5236,6 +5313,10 @@
   },
   {
     "type": "/",
+    "named": false
+  },
+  {
+    "type": ":",
     "named": false
   },
   {

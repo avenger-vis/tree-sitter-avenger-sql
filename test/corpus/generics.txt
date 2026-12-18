@@ -1,0 +1,165 @@
+=============================
+Generic SQL declarations and static guards
+=============================
+
+CREATE FUNCTION wrap<T, K: ARRAY<STRING> | INT64>(x T, k K) RETURNS ARRAY<T> AS ([x]);
+CREATE TABLE FUNCTION days<T: DATE | TIMESTAMP>(src ANY TABLE, v COLUMN<T> OF src) AS (
+    FROM src |> IF T IS NOT DATE THEN (|> SELECT DATE(v) AS day) ELSE (|> SELECT v AS day)
+);
+CREATE COMPONENT label<T>(v T NOT AGGREGATE) BEGIN
+    FROM t |> WHERE col IS NULL |> SELECT v;
+END;
+
+---
+
+(source_file
+  (script
+    (create_function_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (generic_list
+        (generic_param
+          (name
+            (identifier)))
+        (generic_param
+          (name
+            (identifier))
+          (array_type
+            (named_type
+              (name_ref
+                (identifier))))
+          (named_type
+            (name_ref
+              (identifier)))))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))))
+      (returns_clause
+        (array_type
+          (named_type
+            (name_ref
+              (identifier)))))
+      (function_body
+        (array_expr
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))))
+    (create_function_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (generic_list
+        (generic_param
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))
+          (named_type
+            (name_ref
+              (identifier)))))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (any_table))
+        (parameter
+          (name
+            (identifier))
+          (selector_type
+            (named_type
+              (name_ref
+                (identifier)))
+            (name_ref
+              (identifier)))))
+      (function_body
+        (query
+          (paren_query
+            (query
+              (from_clause
+                (table_source
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (pipe_if
+                (type_test_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))
+                  (named_type
+                    (name_ref
+                      (identifier))))
+                (subpipeline
+                  (pipe_select
+                    (select_item
+                      (call_expr
+                        (path
+                          (name_ref
+                            (identifier)))
+                        (arg_list
+                          (arg
+                            (path_expr
+                              (path
+                                (name_ref
+                                  (identifier)))))))
+                      (alias
+                        (name
+                          (identifier))))))
+                (if_else
+                  (subpipeline
+                    (pipe_select
+                      (select_item
+                        (path_expr
+                          (path
+                            (name_ref
+                              (identifier))))
+                        (alias
+                          (name
+                            (identifier)))))))))))))
+    (create_component_stmt
+      (path
+        (name_ref
+          (identifier)))
+      (generic_list
+        (generic_param
+          (name
+            (identifier))))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))))
+      (component_body
+        (query
+          (from_clause
+            (table_source
+              (path
+                (name_ref
+                  (identifier)))))
+          (pipe_where
+            (is_expr
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier))))))
+          (pipe_select
+            (select_item
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))))))))

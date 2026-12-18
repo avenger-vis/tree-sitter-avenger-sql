@@ -40,7 +40,7 @@ const children = node => [
   ...Object.values(node.fields ?? {}).flatMap(field => field.types),
 ];
 const parents = nodeTypes
-  .filter(node => node.named && !node.subtypes && node.type !== "extract_expr")
+  .filter(node => node.named && !node.subtypes && node.type !== "extract_expr" && node.type !== "type_test_expr")
   .filter(node => children(node).some(child => holdsPath.has(child.type)))
   .map(node => node.type)
   .sort();
