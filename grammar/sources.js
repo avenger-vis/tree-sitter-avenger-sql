@@ -160,7 +160,8 @@ export default {
 
   // The columns of an `UNPIVOT`, and their label: `columns [[AS] label]`, where a label is a
   // string or an integer.
-  unpivot_item: $ => seq($.path_list, optional(seq(optional(kw("AS")), $.literal))),
+  unpivot_item: $ =>
+    seq(choice($.path_list, $.column_name, $.columns_ref), optional(seq(optional(kw("AS")), $.literal))),
 
   // A path, or paths in parentheses, of an `UNPIVOT`.
   path_list: $ => choice($.path, seq("(", commaSep1($.path), ")")),

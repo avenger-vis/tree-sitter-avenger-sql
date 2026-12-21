@@ -1013,3 +1013,179 @@ FROM t
       (pipe_limit
         (literal
           (integer))))))
+
+========================================================================
+Column selectors in pipe SET, DROP, RENAME, REPLACE, and UNPIVOT
+========================================================================
+
+FROM src
+|> SET COLUMN(vy) = vy + 1
+|> DROP COLUMN(k), COLUMNS(ks)
+|> RENAME COLUMN(k) AS total, COLUMN(a) AS COLUMN(out), COLUMN(b) COLUMN(out2)
+|> SELECT * REPLACE (v + 1 AS COLUMN(v))
+|> UNPIVOT (amount FOR measure IN (COLUMNS(ks), COLUMN(a), COLUMN(b) AS 'second'))
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_set
+        (assignment
+          (column_name
+            (name_ref
+              (identifier)))
+          (bin_expr
+            (path_expr
+              (path
+                (name_ref
+                  (identifier))))
+            (literal
+              (integer)))))
+      (pipe_drop
+        (column_name
+          (name_ref
+            (identifier)))
+        (columns_ref
+          (name_ref
+            (identifier))))
+      (pipe_rename
+        (rename_item
+          (column_name
+            (name_ref
+              (identifier)))
+          (name
+            (identifier)))
+        (rename_item
+          (column_name
+            (name_ref
+              (identifier)))
+          (column_name
+            (name_ref
+              (identifier))))
+        (rename_item
+          (column_name
+            (name_ref
+              (identifier)))
+          (column_name
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (wildcard
+          (replace_list
+            (replace_item
+              (bin_expr
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))
+                (literal
+                  (integer)))
+              (column_name
+                (name_ref
+                  (identifier)))))))
+      (pipe_unpivot
+        (unpivot_clause
+          (path_list
+            (path
+              (name_ref
+                (identifier))))
+          (path
+            (name_ref
+              (identifier)))
+          (unpivot_item
+            (columns_ref
+              (name_ref
+                (identifier))))
+          (unpivot_item
+            (column_name
+              (name_ref
+                (identifier))))
+          (unpivot_item
+            (column_name
+              (name_ref
+                (identifier)))
+            (literal
+              (string
+                (string_content)))))))))
+
+========================================================================
+Columns named column and columns in pipe operators
+========================================================================
+
+FROM t
+|> SET column = columns + 1
+|> DROP column, columns
+|> RENAME column AS other, x AS column
+|> SELECT * REPLACE (1 AS column)
+|> UNPIVOT (a FOR b IN (column, columns))
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_set
+        (assignment
+          (name_ref
+            (identifier))
+          (bin_expr
+            (path_expr
+              (path
+                (name_ref
+                  (identifier))))
+            (literal
+              (integer)))))
+      (pipe_drop
+        (name_ref
+          (identifier))
+        (name_ref
+          (identifier)))
+      (pipe_rename
+        (rename_item
+          (name_ref
+            (identifier))
+          (name
+            (identifier)))
+        (rename_item
+          (name_ref
+            (identifier))
+          (name
+            (identifier))))
+      (pipe_select
+        (wildcard
+          (replace_list
+            (replace_item
+              (literal
+                (integer))
+              (name
+                (identifier))))))
+      (pipe_unpivot
+        (unpivot_clause
+          (path_list
+            (path
+              (name_ref
+                (identifier))))
+          (path
+            (name_ref
+              (identifier)))
+          (unpivot_item
+            (path_list
+              (path
+                (name_ref
+                  (identifier)))))
+          (unpivot_item
+            (path_list
+              (path
+                (name_ref
+                  (identifier))))))))))
