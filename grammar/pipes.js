@@ -55,7 +55,7 @@ export default {
   pipe_set: $ => pipe(kw("SET"), commaSep1($.assignment)),
 
   // `|> DROP columns`
-  pipe_drop: $ => pipe(kw("DROP"), commaSep1($.name_ref)),
+  pipe_drop: $ => pipe(kw("DROP"), commaSep1(choice($.name_ref, $.column_name, $.columns_ref))),
 
   // `|> RENAME column [AS] name, ...`
   pipe_rename: $ => pipe(kw("RENAME"), commaSep1($.rename_item)),
@@ -192,7 +192,7 @@ export default {
   replace_list: $ => seq(kw("REPLACE"), "(", commaSep1($.replace_item), ")"),
 
   // `expression AS name`
-  replace_item: $ => seq($._expr, kw("AS"), $.name),
+  replace_item: $ => seq($._expr, kw("AS"), choice($.name, $.column_name)),
 
   // `WINDOW name AS window, ...`
   // Right-associative, as the pipe operators are, since it can end one.
@@ -202,10 +202,10 @@ export default {
   named_window: $ => seq($.name, kw("AS"), choice($.name_ref, $.window_spec)),
 
   // `column = value`
-  assignment: $ => seq($.name_ref, "=", $._expr),
+  assignment: $ => seq(choice($.name_ref, $.column_name), "=", $._expr),
 
   // `column [AS] name`
-  rename_item: $ => seq($.name_ref, optional(kw("AS")), $.name),
+  rename_item: $ => seq(choice($.name_ref, $.column_name), optional(kw("AS")), choice($.name, $.column_name)),
 
   // `expression [[AS] alias] [{ASC | DESC} [NULLS {FIRST | LAST}]]`, or `expression.*` of a
   // struct, which takes no alias or order, and whose wildcard starts at `.*`.

@@ -32,7 +32,16 @@ const TYPED_LITERALS = [
 // reading: the words of typed literals, `SAFE_CAST`, and `TABLE` of a table argument, which start
 // an expression or an argument, and `MEASURES`, `AFTER`, and `PATTERN`, which start a clause of
 // `MATCH_RECOGNIZE` after a trailing comma, where a key or a measure can also start.
-const NAME_KEYWORDS = [...TYPED_LITERALS, "SAFE_CAST", "TABLE", "MEASURES", "AFTER", "PATTERN"];
+const NAME_KEYWORDS = [
+  ...TYPED_LITERALS,
+  "SAFE_CAST",
+  "TABLE",
+  "MEASURES",
+  "AFTER",
+  "PATTERN",
+  "COLUMN",
+  "COLUMNS",
+];
 
 const expressionName = $ =>
   choice($.identifier, $.quoted_identifier, ...NAME_KEYWORDS.map(word => kwAsName($, word)));
@@ -442,8 +451,9 @@ export default {
   // argument are names where a later token rules out the keyword's reading.
   name_ref: expressionName,
 
-  // A name that a node defines.
-  name: $ => choice($.identifier, $.quoted_identifier),
+  // A name that a node defines. `COLUMN` is also a name where `(` does not follow it, as in
+  // `AS column` or `RENAME x AS column`.
+  name: $ => choice($.identifier, $.quoted_identifier, kwAsName($, "COLUMN")),
 
   // A parameter can start with a contextual keyword such as DATE, just like its uses.
   _lambda_name: expressionName,

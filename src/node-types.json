@@ -827,6 +827,10 @@
           "named": true
         },
         {
+          "type": "column_name",
+          "named": true
+        },
+        {
           "type": "name_ref",
           "named": true
         }
@@ -3753,6 +3757,14 @@
       "required": true,
       "types": [
         {
+          "type": "column_name",
+          "named": true
+        },
+        {
+          "type": "columns_ref",
+          "named": true
+        },
+        {
           "type": "name_ref",
           "named": true
         }
@@ -4333,6 +4345,10 @@
       "required": true,
       "types": [
         {
+          "type": "column_name",
+          "named": true
+        },
+        {
           "type": "name",
           "named": true
         },
@@ -4368,6 +4384,10 @@
       "types": [
         {
           "type": "_expr",
+          "named": true
+        },
+        {
+          "type": "column_name",
           "named": true
         },
         {
@@ -5072,6 +5092,14 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "column_name",
+          "named": true
+        },
+        {
+          "type": "columns_ref",
+          "named": true
+        },
         {
           "type": "literal",
           "named": true
