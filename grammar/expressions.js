@@ -273,7 +273,7 @@ export default {
 
   // `STRUCT[<fields>](values)`
   struct_expr: $ =>
-    seq(kw("STRUCT"), optional(seq("<", commaSep($.struct_field), ">")),
+    seq(kw("STRUCT"), optional(seq("<", commaSep($._struct_entry), ">")),
       choice(seq("(", commaSep($.aliased_expr), ")"), $.braced_fields)),
 
   braced_expr: $ => seq(optional(seq(kw("NEW"), $.named_type)), $.braced_fields),

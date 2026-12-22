@@ -16,8 +16,17 @@ export default {
   // statement, and `(` after it is its parameters, not a statement in parentheses.
   named_type: $ => choice(
     kw("INTERVAL"),
-    prec.right(seq($.name_ref, repeat(seq(".", $.name_ref)), optional(choice($.type_params, $.type_args)))),
+    prec.right(
+      seq(
+        $.name_ref,
+        repeat(seq(".", $.name_ref)),
+        optional(choice($.type_params, seq($.type_args, optional($.field_path)))),
+      ),
+    ),
   ),
+
+  // `.field[.subfield ...]`
+  field_path: $ => prec.right(repeat1(seq(".", $.name_ref))),
 
   // `(parameter, ...)` of a type: literals or `MAX`.
   type_params: $ => seq("(", commaSep(choice($.literal, kw("MAX"))), ")"),
@@ -25,8 +34,32 @@ export default {
   // `ARRAY<type>`
   array_type: $ => seq(kw("ARRAY"), "<", $._type, ">"),
 
-  // `STRUCT<[name] type, ...>`
-  struct_type: $ => seq(kw("STRUCT"), "<", commaSep($.struct_field), ">"),
+  // `STRUCT<[name] type, ...>` or open bound `STRUCT<name type, ...>`
+  struct_type: $ =>
+    seq(
+      kw("STRUCT"),
+      "<",
+      optional(
+        choice(
+          seq($.struct_rest, optional(",")),
+          seq(
+            $._struct_entry,
+            repeat(seq(",", $._struct_entry)),
+            optional(seq(",", $.struct_rest)),
+            optional(","),
+          ),
+        ),
+      ),
+      ">",
+    ),
+
+  _struct_entry: $ => choice($.struct_field, $.struct_spread),
+
+  // `Body.* [EXCEPT (field, ...)]`
+  struct_spread: $ => seq($._type, ".*", optional(seq(kw("EXCEPT"), "(", commaSep($.name_ref), ")"))),
+
+  // Trailing `...` of an open struct bound.
+  struct_rest: _ => "...",
 
   // `[name] type`
   struct_field: $ => seq(optional($.name), $._type),
