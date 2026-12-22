@@ -201,8 +201,8 @@ export default {
   // `name AS window`
   named_window: $ => seq($.name, kw("AS"), choice($.name_ref, $.window_spec)),
 
-  // `column = value`
-  assignment: $ => seq(choice($.name_ref, $.column_name), "=", $._expr),
+  // `column[.field ...] = value`
+  assignment: $ => seq(choice($.name_ref, $.column_name), optional($.field_path), "=", $._expr),
 
   // `column [AS] name`
   rename_item: $ => seq(choice($.name_ref, $.column_name), optional(kw("AS")), choice($.name, $.column_name)),

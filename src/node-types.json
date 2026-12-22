@@ -831,6 +831,10 @@
           "named": true
         },
         {
+          "type": "field_path",
+          "named": true
+        },
+        {
           "type": "name_ref",
           "named": true
         }
@@ -2161,6 +2165,21 @@
     }
   },
   {
+    "type": "field_path",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "name_ref",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "format_clause",
     "named": true,
     "fields": {},
@@ -3228,6 +3247,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "field_path",
+          "named": true
+        },
         {
           "type": "name_ref",
           "named": true
@@ -4731,6 +4754,10 @@
         {
           "type": "struct_field",
           "named": true
+        },
+        {
+          "type": "struct_spread",
+          "named": true
         }
       ]
     }
@@ -4755,6 +4782,25 @@
     }
   },
   {
+    "type": "struct_spread",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "_type",
+          "named": true
+        },
+        {
+          "type": "name_ref",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "struct_type",
     "named": true,
     "fields": {},
@@ -4764,6 +4810,14 @@
       "types": [
         {
           "type": "struct_field",
+          "named": true
+        },
+        {
+          "type": "struct_rest",
+          "named": true
+        },
+        {
+          "type": "struct_spread",
           "named": true
         }
       ]
@@ -6258,6 +6312,10 @@
   },
   {
     "type": "quoted_identifier",
+    "named": true
+  },
+  {
+    "type": "struct_rest",
     "named": true
   },
   {

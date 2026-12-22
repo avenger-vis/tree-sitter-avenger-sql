@@ -146,6 +146,7 @@
   ","
   ";"
   "."
+  (struct_rest)
 ] @punctuation.delimiter
 
 ; The names that nodes define
@@ -234,6 +235,12 @@
 (replacement_path (path (name_ref) @property))
 
 (field_expr
+  (name_ref) @property)
+
+(field_path
+  (name_ref) @property)
+
+(struct_spread
   (name_ref) @property)
 
 ; A bare path before a parenthesized function name.
