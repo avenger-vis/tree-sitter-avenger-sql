@@ -38,8 +38,9 @@ export default {
       $.import_stylesheet_stmt,
       $.declare_stmt,
       $.set_stmt,
+      $.insert_stmt,
       $.create_table_stmt,
-      $.create_event_stream_stmt,
+      $.create_stream_stmt,
       $.create_function_stmt,
       $.create_component_stmt,
       $.create_constant_stmt,
@@ -74,9 +75,9 @@ export default {
     stmt(kw("IMPORT"), kw("STYLESHEET"), alias($._stylesheet_path, $.literal)),
   _stylesheet_path: $ => $.string,
 
-  // `DECLARE names [type] [OPTIONS (...)] [DEFAULT value]`. The names take no trailing comma,
-  // since a type can follow them. After the names, `OPTIONS` is the keyword, not a type's name,
-  // because Tree-sitter lexes a keyword wherever it is valid.
+  // `DECLARE names [type] [OPTIONS (...)] [DEFAULT value] [WITH STREAM [REDUCE lambda]]`. The
+  // names take no trailing comma, since a type can follow them. After the names, `OPTIONS` is the
+  // keyword, not a type's name, because Tree-sitter lexes a keyword wherever it is valid.
   declare_stmt: $ =>
     stmt(
       kw("DECLARE"),
@@ -85,13 +86,34 @@ export default {
       optional($._type),
       optional($.options),
       optional(seq(kw("DEFAULT"), $._expr)),
+      optional($.with_stream_clause),
     ),
+
+  // `WITH STREAM [REDUCE lambda]`
+  with_stream_clause: $ =>
+    prec.right(seq(kw("WITH"), kw("STREAM"), optional(seq(kw("REDUCE"), $.lambda_arg)))),
 
   // `SET name = value [OPTIONS (...)]`, or `SET (names) = value [OPTIONS (...)]`. The options are
   // an extension of GoogleSQL, as in avenger-sql-syntax's SetStmt: they hold the schedule of the
   // statement, which the analysis checks.
   set_stmt: $ =>
     stmt(kw("SET"), choice($.name_ref, $.name_list), "=", $._expr, optional($.options)),
+
+  // `INSERT [INTO] name [(columns)] [OPTIONS (...)] (VALUES (...), ... | query) [OPTIONS (...)]`
+  insert_stmt: $ =>
+    stmt(
+      kw("INSERT"),
+      optional(kw("INTO")),
+      field("name", $.path),
+      optional($.name_list),
+      withOptions($, choice($.values_clause, $.query)),
+    ),
+
+  // `VALUES (expr, ...), ...`
+  values_clause: $ => seq(kw("VALUES"), $.values_row, repeat(seq(",", $.values_row))),
+
+  // `(expr, ...)`
+  values_row: $ => seq("(", commaSep($._expr), ")"),
 
   // `CREATE [OR REPLACE] [PUBLIC | PRIVATE] TABLE [IF NOT EXISTS] name [(columns)] [OPTIONS (...)] [AS query]`
   create_table_stmt: $ =>
@@ -105,9 +127,16 @@ export default {
       optional(seq(kw("AS"), $.query)),
     ),
 
-  // `CREATE EVENT STREAM name AS (query)`. A stream has one local name and no scope modifier.
-  create_event_stream_stmt: $ =>
-    stmt(kw("CREATE"), kw("EVENT"), kw("STREAM"), field("name", $.name), kw("AS"), $.paren_query),
+  // `CREATE STREAM name (columns)` or `CREATE STREAM name AS query`.
+  create_stream_stmt: $ =>
+    stmt(
+      create($),
+      kw("STREAM"),
+      ifNotExists(),
+      field("name", $.path),
+      optional($.column_list),
+      optional(seq(kw("AS"), $.query)),
+    ),
 
   // `CREATE [OR REPLACE] [PUBLIC | PRIVATE] [AGGREGATE | TABLE] FUNCTION [IF NOT EXISTS] name (parameters)
   // [OVER window] [RETURNS type] [OPTIONS (...)] AS body [OPTIONS (...)]`
@@ -129,13 +158,13 @@ export default {
       ),
     ),
 
-  // `CREATE [OR REPLACE] [PUBLIC | PRIVATE] {COMPONENT | TOOL} [IF NOT EXISTS] name (parameters)
-  // [OPTIONS (...)] BEGIN statements END`, beyond GoogleSQL. avenger-sql-syntax checks the
-  // statements of the body, and that the last one is a query.
+  // `CREATE [OR REPLACE] [PUBLIC | PRIVATE] {COMPONENT | TOOL | MARK} [IF NOT EXISTS] name
+  // (parameters) [OPTIONS (...)] BEGIN statements END`, beyond GoogleSQL. avenger-sql-syntax
+  // checks the statements of the body, and that the last one is a query.
   create_component_stmt: $ =>
     stmt(
       create($),
-      choice(kw("COMPONENT"), kw("TOOL")),
+      choice(kw("COMPONENT"), kw("TOOL"), kw("MARK")),
       ifNotExists(),
       field("name", $.path),
       optional($.generic_list),
@@ -144,7 +173,7 @@ export default {
       $.component_body,
     ),
 
-  // `BEGIN statements END`: the body of a component or tool, statements separated by `;`.
+  // `BEGIN statements END`: the body of a component, tool, or mark, statements separated by `;`.
   component_body: $ => seq(kw("BEGIN"), repeat(seq($._stmt, optional(";"))), kw("END")),
 
   // `OVER name` of a window function: the name by which its body reads the window of a call.
@@ -270,11 +299,26 @@ export default {
   // after them rules out a mode.
   _mode_name: $ => choice(kwAsName($, "OUT"), kwAsName($, "INOUT")),
 
-  _param_type: $ => choice($._type, $.any_type, $.any_table, $.selector_type, $.output_name_type),
+  _param_type: $ =>
+    choice(
+      $._type,
+      $.any_type,
+      $.any_table,
+      $.selector_type,
+      $.output_name_type,
+      $.stream_type,
+      $.measure_type,
+    ),
 
   // `ANY TYPE` and `ANY TABLE`
   any_type: $ => seq(kw("ANY"), kw("TYPE")),
   any_table: $ => seq(kw("ANY"), kw("TABLE")),
+
+  // `STREAM (col1 TYPE, ...)`
+  stream_type: $ => prec(1, seq(kw("STREAM"), $.column_list)),
+
+  // `MEASURE<T>` or `MEASURE<ANY TYPE>`
+  measure_type: $ => prec(1, seq(kw("MEASURE"), "<", choice($._type, $.any_type), ">")),
 
   // `TABLE<name type, ...>`
   // TABLE<...> in RETURNS is a schema, even for a single unnamed type.

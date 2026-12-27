@@ -15,8 +15,21 @@ IMPORT STYLESHEET 'theme/print.css';
 -- <- keyword
 --     ^ keyword
 --                  ^ string
-FROM temp |> SELECT stylesheet, tool, temporary;
+CREATE MARK my_mark<T>(m MEASURE<T>, any_m MEASURE<ANY TYPE>)
+--     ^ keyword
+--          ^ function
+--                       ^ keyword
+--                                         ^ keyword
+BEGIN
+  FROM penguins
+  |> AGGREGATE mark_raster(x => bill_length_mm, y => body_mass_g, title => '*Raster*') AS chart;
+--                                                                          ^ string
+END;
+
+FROM temp |> SELECT stylesheet, tool, temporary, mark, measure;
 --   ^ type
 --                  ^ variable
 --                              ^ variable
 --                                    ^ variable
+--                                               ^ variable
+--                                                     ^ variable

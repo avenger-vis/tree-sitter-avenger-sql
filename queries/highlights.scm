@@ -178,9 +178,6 @@
 (declare_stmt
   (name) @variable)
 
-(create_event_stream_stmt
-  (name) @type)
-
 (pattern_definition
   (name) @variable)
 
@@ -305,6 +302,14 @@
     (name_ref) @type))
 
 (create_table_stmt
+  (path
+    (name_ref) @type))
+
+(create_stream_stmt
+  (path
+    (name_ref) @type))
+
+(insert_stmt
   (path
     (name_ref) @type))
 
@@ -437,6 +442,7 @@
   (subscript_expr (path_expr (path . (name_ref) @variable)))
   (time_zone (path_expr (path . (name_ref) @variable)))
   (tuple_expr (path_expr (path . (name_ref) @variable)))
+  (values_row (path_expr (path . (name_ref) @variable)))
   (when_clause (path_expr (path . (name_ref) @variable)))
   (with_binding (path_expr (path . (name_ref) @variable)))
   (with_expr (path_expr (path . (name_ref) @variable)))
@@ -505,7 +511,6 @@
   "ELSE"
   "ELSEIF"
   "END"
-  "EVENT"
   "EXCEPT"
   "EXCLUDE"
   "EXISTS"
@@ -531,6 +536,7 @@
   "INCLUDE"
   "INNER"
   "INOUT"
+  "INSERT"
   "INTERSECT"
   "INTERVAL"
   "INTO"
@@ -545,9 +551,11 @@
   "LIKE"
   "LIMIT"
   "LOAD"
+  "MARK"
   "MATCH"
   "MATCH_RECOGNIZE"
   "MAX"
+  "MEASURE"
   "MEASURES"
   "MIN"
   "MODULE"
@@ -579,6 +587,7 @@
   "PUBLIC"
   "RANGE"
   "RECURSIVE"
+  "REDUCE"
   "RENAME"
   "REPEATABLE"
   "REPLACE"
@@ -614,6 +623,7 @@
   "UNPIVOT"
   "USING"
   "VALUE"
+  "VALUES"
   "VIEW"
   "WASM"
   "WEIGHT"

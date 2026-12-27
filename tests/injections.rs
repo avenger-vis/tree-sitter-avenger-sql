@@ -126,16 +126,15 @@ const CASES: &[(&str, &[(&str, &str)])] = &[
         "mark_bar(tools => [tooltip(fields => [field(column => 'day', format => '%Y-%m')])])",
         &[(FORMAT, "%Y-%m")],
     ),
-    // The widgets' readouts and labels.
-    ("slider(v, readout => '%.1f')", &[(FORMAT, "%.1f")]),
+    // The canvas text and text box formats, and mark_raster title markup.
+    ("text_box('v', format => '%.1f')", &[(FORMAT, "%.1f")]),
     (
-        "range_slider(v, readout => readout('%d', markup => '*r*'), title => '*T*')",
-        &[(FORMAT, "%d"), (TYPST, "*r*"), (TYPST, "*T*")],
+        "mark_canvas_text(text => n, format => '%.1f')",
+        &[(FORMAT, "%.1f")],
     ),
-    (
-        "radio(v, labels => '%Y', clear_label => '*All*')",
-        &[(FORMAT, "%Y"), (TYPST, "*All*")],
-    ),
+    ("mark_raster(title => '*R*')", &[(TYPST, "*R*")]),
+    ("mark_raster(title => title('*R*'))", &[(TYPST, "*R*")]),
+    ("mark_raster(title => subtitle('_s_'))", &[(TYPST, "_s_")]),
     // A string of markup with an escaped backslash, whose injected text would lose it, is left
     // out, and a raw string or another escape keeps the injection.
     ("mark_bar(title => 'a \\\\*b\\\\*')", &[]),
