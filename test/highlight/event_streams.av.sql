@@ -1,7 +1,6 @@
-CREATE EVENT STREAM drags AS (
+CREATE STREAM drags AS (
 --     ^ keyword
---           ^ keyword
---                  ^ type
+--            ^ type
   FROM avenger.events
   |> MATCH_RECOGNIZE (
     MEASURES CLASSIFIER() AS phase
@@ -16,15 +15,33 @@ CREATE EVENT STREAM drags AS (
     DEFINE press AS type = 'mouse_down', motion AS type = 'cursor_moved'
   )
 );
-CREATE EVENT STREAM actions AS (FROM MERGE_EVENTS(drags, keys));
---                                   ^ function
+CREATE STREAM actions AS (FROM MERGE_EVENTS(drags, keys));
+--                             ^ function
 SET phases = ARRAY(FROM NEW_EVENTS(actions) |> SELECT phase);
 --                      ^ function
-FROM event.stream |> SELECT event, stream, per, match, classifier;
+CREATE STREAM clicks (x INT64);
+--     ^ keyword
+--            ^ type
+DECLARE count INT64 DEFAULT 0 WITH STREAM REDUCE (cur, next) -> cur + next;
+--                            ^ keyword
+--                                 ^ keyword
+--                                        ^ keyword
+INSERT INTO clicks (x) VALUES (count);
+-- <- keyword
+--     ^ keyword
+--          ^ type
+--                     ^ keyword
+--                             ^ variable
+CREATE COMPONENT c(OUT s STREAM (x INT64)) BEGIN FROM s; END;
+--                       ^ keyword
+FROM event.stream |> SELECT insert, event, stream, per, match, classifier, reduce, values;
 --   ^ type
 --         ^ type
 --                          ^ variable
---                                 ^ variable
+--                                  ^ variable
 --                                         ^ variable
---                                              ^ variable
---                                                     ^ variable
+--                                                 ^ variable
+--                                                      ^ variable
+--                                                             ^ variable
+--                                                                         ^ variable
+--                                                                                 ^ variable

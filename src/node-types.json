@@ -218,11 +218,19 @@
         "named": true
       },
       {
+        "type": "measure_type",
+        "named": true
+      },
+      {
         "type": "output_name_type",
         "named": true
       },
       {
         "type": "selector_type",
+        "named": true
+      },
+      {
+        "type": "stream_type",
         "named": true
       }
     ]
@@ -424,10 +432,6 @@
         "named": true
       },
       {
-        "type": "create_event_stream_stmt",
-        "named": true
-      },
-      {
         "type": "create_external_table_stmt",
         "named": true
       },
@@ -437,6 +441,10 @@
       },
       {
         "type": "create_schema_stmt",
+        "named": true
+      },
+      {
+        "type": "create_stream_stmt",
         "named": true
       },
       {
@@ -461,6 +469,10 @@
       },
       {
         "type": "import_stylesheet_stmt",
+        "named": true
+      },
+      {
+        "type": "insert_stmt",
         "named": true
       },
       {
@@ -1503,32 +1515,6 @@
     }
   },
   {
-    "type": "create_event_stream_stmt",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "name",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "paren_query",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "create_external_table_stmt",
     "named": true,
     "fields": {
@@ -1687,6 +1673,50 @@
       "types": [
         {
           "type": "options",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "create_stream_stmt",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "path",
+            "named": true
+          }
+        ]
+      },
+      "scope": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "PRIVATE",
+            "named": false
+          },
+          {
+            "type": "PUBLIC",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "column_list",
+          "named": true
+        },
+        {
+          "type": "query",
           "named": true
         }
       ]
@@ -1876,6 +1906,10 @@
         },
         {
           "type": "options",
+          "named": true
+        },
+        {
+          "type": "with_stream_clause",
           "named": true
         }
       ]
@@ -2587,6 +2621,44 @@
     }
   },
   {
+    "type": "insert_stmt",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "path",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "name_list",
+          "named": true
+        },
+        {
+          "type": "options",
+          "named": true
+        },
+        {
+          "type": "query",
+          "named": true
+        },
+        {
+          "type": "values_clause",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "interval_expr",
     "named": true,
     "fields": {
@@ -3008,6 +3080,25 @@
         },
         {
           "type": "name",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "measure_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "_type",
+          "named": true
+        },
+        {
+          "type": "any_type",
           "named": true
         }
       ]
@@ -4706,6 +4797,21 @@
     "fields": {}
   },
   {
+    "type": "stream_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "column_list",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "string",
     "named": true,
     "fields": {},
@@ -5200,6 +5306,36 @@
     }
   },
   {
+    "type": "values_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "values_row",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "values_row",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "wasm_function_body",
     "named": true,
     "fields": {},
@@ -5524,6 +5660,21 @@
     }
   },
   {
+    "type": "with_stream_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "lambda_arg",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "!=",
     "named": false
   },
@@ -5784,10 +5935,6 @@
     "named": false
   },
   {
-    "type": "EVENT",
-    "named": false
-  },
-  {
     "type": "EXCEPT",
     "named": false
   },
@@ -5892,6 +6039,10 @@
     "named": false
   },
   {
+    "type": "INSERT",
+    "named": false
+  },
+  {
     "type": "INTERSECT",
     "named": false
   },
@@ -5948,6 +6099,10 @@
     "named": false
   },
   {
+    "type": "MARK",
+    "named": false
+  },
+  {
     "type": "MATCH",
     "named": false
   },
@@ -5957,6 +6112,10 @@
   },
   {
     "type": "MAX",
+    "named": false
+  },
+  {
+    "type": "MEASURE",
     "named": false
   },
   {
@@ -6085,6 +6244,10 @@
   },
   {
     "type": "RECURSIVE",
+    "named": false
+  },
+  {
+    "type": "REDUCE",
     "named": false
   },
   {
@@ -6229,6 +6392,10 @@
   },
   {
     "type": "VALUE",
+    "named": false
+  },
+  {
+    "type": "VALUES",
     "named": false
   },
   {
