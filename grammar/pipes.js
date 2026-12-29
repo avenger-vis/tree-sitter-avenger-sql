@@ -8,6 +8,15 @@ import { commaSep, commaSep1, kw } from "./helpers.js";
 // or a value, so every operator is right-associative.
 const pipe = (...parts) => prec.right(seq("|>", ...parts));
 
+const selectBody = $ =>
+  seq(
+    kw("SELECT"),
+    optional(choice(kw("DISTINCT"), kw("ALL"))),
+    optional($.select_as),
+    commaSep1($._select_entry),
+    optional($.window_clause),
+  );
+
 export default {
   _pipe_operator: $ =>
     choice(
@@ -36,14 +45,12 @@ export default {
     ),
 
   // `|> SELECT [DISTINCT | ALL] items [WINDOW ...]`
-  pipe_select: $ =>
-    pipe(
-      kw("SELECT"),
-      optional(choice(kw("DISTINCT"), kw("ALL"))),
-      optional($.select_as),
-      commaSep1($._select_entry),
-      optional($.window_clause),
-    ),
+  pipe_select: $ => pipe(selectBody($)),
+
+  // `SELECT [DISTINCT | ALL] items [WINDOW ...]` without a leading `|>`, shorthand for
+  // `FROM one_row |> SELECT ...`. Dynamic precedence -1 lets `(select(x))` resolve to a call
+  // of the selection tool rather than a parenthesized bare SELECT query.
+  _bare_select: $ => prec.dynamic(-1, prec.right(selectBody($))),
 
   // `AS STRUCT` or `AS VALUE`, which make the rows a value table.
   select_as: $ => seq(kw("AS"), choice(kw("STRUCT"), kw("VALUE"))),

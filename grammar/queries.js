@@ -3,10 +3,14 @@
 import { kw, kwAsName } from "./helpers.js";
 
 export default {
-  // A query: a `FROM` clause, or a query in parentheses and its alias, and pipe operators. As in
-  // avenger-sql-syntax, `((FROM t))` is a query in parentheses whose query is in parentheses, and
-  // `((FROM t) + 1)` an expression.
-  query: $ => seq(choice($.from_clause, seq($.paren_query, optional($.alias))), repeat($._pipe_operator)),
+  // A query: a `FROM` clause, a query in parentheses and its alias, or a bare `SELECT`,
+  // followed by pipe operators. As in avenger-sql-syntax, `((FROM t))` is a query in
+  // parentheses whose query is in parentheses, and `((FROM t) + 1)` an expression.
+  query: $ =>
+    seq(
+      choice($.from_clause, seq($.paren_query, optional($.alias)), alias($._bare_select, $.pipe_select)),
+      repeat($._pipe_operator),
+    ),
 
   // `(query)`
   paren_query: $ => seq("(", $.query, ")"),
