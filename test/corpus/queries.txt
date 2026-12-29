@@ -111,3 +111,462 @@ FROM f (1)
             (arg
               (literal
                 (integer)))))))))
+
+========================================================================
+Bare SELECT variants
+========================================================================
+
+SELECT 1;
+SELECT DISTINCT 1 AS a, 2 AS b;
+SELECT AS STRUCT 1 AS a;
+SELECT AS VALUE 1;
+SELECT 1 IS DISTINCT FROM 2, 1 IS NOT DISTINCT FROM 1;
+SELECT 1 AS a WINDOW w AS ();
+SELECT (1 + 2) AS three
+
+---
+
+(source_file
+  (script
+    (query
+      (pipe_select
+        (select_item
+          (literal
+            (integer)))))
+    (query
+      (pipe_select
+        (select_item
+          (literal
+            (integer))
+          (alias
+            (name
+              (identifier))))
+        (select_item
+          (literal
+            (integer))
+          (alias
+            (name
+              (identifier))))))
+    (query
+      (pipe_select
+        (select_as)
+        (select_item
+          (literal
+            (integer))
+          (alias
+            (name
+              (identifier))))))
+    (query
+      (pipe_select
+        (select_as)
+        (select_item
+          (literal
+            (integer)))))
+    (query
+      (pipe_select
+        (select_item
+          (is_distinct_expr
+            lhs: (literal
+              (integer))
+            rhs: (literal
+              (integer))))
+        (select_item
+          (is_distinct_expr
+            lhs: (literal
+              (integer))
+            rhs: (literal
+              (integer))))))
+    (query
+      (pipe_select
+        (select_item
+          (literal
+            (integer))
+          (alias
+            (name
+              (identifier))))
+        (window_clause
+          (named_window
+            (name
+              (identifier))
+            (window_spec)))))
+    (query
+      (pipe_select
+        (select_item
+          (paren_expr
+            (bin_expr
+              lhs: (literal
+                (integer))
+              rhs: (literal
+                (integer))))
+          (alias
+            (name
+              (identifier))))))))
+
+========================================================================
+Bare SELECT piped into further operators
+========================================================================
+
+SELECT 1 AS a |> EXTEND a + 1 AS b |> WHERE b > 1
+
+---
+
+(source_file
+  (script
+    (query
+      (pipe_select
+        (select_item
+          (literal
+            (integer))
+          (alias
+            (name
+              (identifier)))))
+      (pipe_extend
+        (select_item
+          (bin_expr
+            lhs: (path_expr
+              (path
+                (name_ref
+                  (identifier))))
+            rhs: (literal
+              (integer)))
+          (alias
+            (name
+              (identifier)))))
+      (pipe_where
+        condition: (bin_expr
+          lhs: (path_expr
+            (path
+              (name_ref
+                (identifier))))
+          rhs: (literal
+            (integer)))))))
+
+========================================================================
+Bare SELECT in nested queries, DDL, DML, components, and consecutive statements
+========================================================================
+
+(SELECT 1 AS a) AS q |> SELECT q.a;
+SELECT 1 AS a |> UNION ALL (SELECT 2 AS a);
+FROM (SELECT 1 AS a) |> SELECT a;
+SELECT ARRAY(SELECT 1), EXISTS(SELECT 1), 1 IN (SELECT 1), (SELECT 1), ((SELECT 1));
+CREATE VIEW v AS SELECT 1 AS a;
+CREATE VIEW v2 AS (SELECT 1 AS a);
+CREATE TABLE t AS SELECT 1 AS a;
+INSERT INTO dst SELECT 1 AS a;
+CREATE COMPONENT c() BEGIN SELECT slider(&x, domain => [0, 10]); END;
+SELECT 1
+SELECT 2
+
+---
+
+(source_file
+  (script
+    (query
+      (paren_query
+        (query
+          (pipe_select
+            (select_item
+              (literal
+                (integer))
+              (alias
+                (name
+                  (identifier)))))))
+      (alias
+        (name
+          (identifier)))
+      (pipe_select
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier))
+              (name_ref
+                (identifier)))))))
+    (query
+      (pipe_select
+        (select_item
+          (literal
+            (integer))
+          (alias
+            (name
+              (identifier)))))
+      (pipe_set_operation
+        (paren_query
+          (query
+            (pipe_select
+              (select_item
+                (literal
+                  (integer))
+                (alias
+                  (name
+                    (identifier)))))))))
+    (query
+      (from_clause
+        (subquery_source
+          (paren_query
+            (query
+              (pipe_select
+                (select_item
+                  (literal
+                    (integer))
+                  (alias
+                    (name
+                      (identifier)))))))))
+      (pipe_select
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))))
+    (query
+      (pipe_select
+        (select_item
+          (array_subquery_expr
+            (paren_query
+              (query
+                (pipe_select
+                  (select_item
+                    (literal
+                      (integer))))))))
+        (select_item
+          (exists_expr
+            (paren_query
+              (query
+                (pipe_select
+                  (select_item
+                    (literal
+                      (integer))))))))
+        (select_item
+          (in_expr
+            (literal
+              (integer))
+            (in_query
+              (paren_query
+                (query
+                  (pipe_select
+                    (select_item
+                      (literal
+                        (integer)))))))))
+        (select_item
+          (subquery_expr
+            (paren_query
+              (query
+                (pipe_select
+                  (select_item
+                    (literal
+                      (integer))))))))
+        (select_item
+          (subquery_expr
+            (paren_query
+              (query
+                (paren_query
+                  (query
+                    (pipe_select
+                      (select_item
+                        (literal
+                          (integer))))))))))))
+    (create_view_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (query
+        (pipe_select
+          (select_item
+            (literal
+              (integer))
+            (alias
+              (name
+                (identifier)))))))
+    (create_view_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (query
+        (paren_query
+          (query
+            (pipe_select
+              (select_item
+                (literal
+                  (integer))
+                (alias
+                  (name
+                    (identifier)))))))))
+    (create_table_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (query
+        (pipe_select
+          (select_item
+            (literal
+              (integer))
+            (alias
+              (name
+                (identifier)))))))
+    (insert_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (query
+        (pipe_select
+          (select_item
+            (literal
+              (integer))
+            (alias
+              (name
+                (identifier)))))))
+    (create_component_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (param_list)
+      (component_body
+        (query
+          (pipe_select
+            (select_item
+              (call_expr
+                (path
+                  (name_ref
+                    (identifier)))
+                (arg_list
+                  (arg
+                    (path_expr
+                      (path
+                        (name_ref
+                          (identifier)))))
+                  (named_arg
+                    name: (name_ref
+                      (identifier))
+                    value: (array_expr
+                      (literal
+                        (integer))
+                      (literal
+                        (integer)))))))))))
+    (query
+      (pipe_select
+        (select_item
+          (literal
+            (integer)))))
+    (query
+      (pipe_select
+        (select_item
+          (literal
+            (integer)))))))
+
+========================================================================
+Selection tool call disambiguation against bare SELECT
+========================================================================
+
+FROM t |> AGGREGATE mark_symbol(x => a, tools => [(select(&brush))]);
+FROM t |> SELECT (select(x)), (select(selection => &brush)), (SELECT (1 + 2) AS three);
+CREATE FUNCTION f(x INT64) AS (select(x))
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_aggregate
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (array_expr
+                  (paren_expr
+                    (call_expr
+                      (path
+                        (name_ref
+                          (identifier)))
+                      (arg_list
+                        (arg
+                          (path_expr
+                            (path
+                              (name_ref
+                                (identifier)))))))))))))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (paren_expr
+            (call_expr
+              (path
+                (name_ref
+                  (identifier)))
+              (arg_list
+                (arg
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier)))))))))
+        (select_item
+          (paren_expr
+            (call_expr
+              (path
+                (name_ref
+                  (identifier)))
+              (arg_list
+                (named_arg
+                  name: (name_ref
+                    (identifier))
+                  value: (path_expr
+                    (path
+                      (name_ref
+                        (identifier)))))))))
+        (select_item
+          (subquery_expr
+            (paren_query
+              (query
+                (pipe_select
+                  (select_item
+                    (paren_expr
+                      (bin_expr
+                        lhs: (literal
+                          (integer))
+                        rhs: (literal
+                          (integer))))
+                    (alias
+                      (name
+                        (identifier)))))))))))
+    (create_function_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))))
+      (function_body
+        (call_expr
+          (path
+            (name_ref
+              (identifier)))
+          (arg_list
+            (arg
+              (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))))))))

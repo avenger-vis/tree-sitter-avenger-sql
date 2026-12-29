@@ -34,6 +34,8 @@ export default grammar({
     [$.name_ref, $._lambda_name],
     // `INTERVAL (x) DAY` is an interval, and `INTERVAL(x)` a call.
     [$.interval_expr, $._reserved_call_name],
+    // `(SELECT (x) AS a)` is a parenthesized bare SELECT query, and `(select(&brush))` / `(select(x))` a call.
+    [$._bare_select, $._reserved_call_name],
     // After `ORDER BY k,` or `PARTITION BY k,`, `RANGE` starts an item, as `RANGE(1, 2)`, or
     // the window's frame.
     [$.order_by],
