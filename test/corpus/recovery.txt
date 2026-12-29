@@ -49,20 +49,25 @@ FROM u |> SELECT 1
           (path_expr
             (path
               (name_ref
-                (identifier))))))
-      (ERROR
-        (arg
-          (path_expr
-            (path
-              (name_ref
-                (identifier)))))
+                (identifier))))))))
+  (ERROR
+    (arg
+      (path_expr
+        (path
+          (name_ref
+            (identifier)))))
+    (ERROR
+      (name_ref
+        (identifier)))
+    (path_expr
+      (path
         (name_ref
-          (identifier))
-        (identifier))
-      (pipe_select
-        (select_item
-          (literal
-            (integer)))))))
+          (identifier))))
+    (ERROR)
+    (path
+      (name_ref
+        (identifier)))
+    (UNEXPECTED '1')))
 
 ========================================================================
 A named argument without its value
@@ -215,13 +220,13 @@ FROM u |> SELECT 1
           (path
             (name_ref
               (identifier)))))
-      (pipe_join
+      (pipe_select
         (ERROR)
-        (join_op)
-        (table_source
-          (path
-            (name_ref
-              (identifier))))))
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))))
     (query
       (from_clause
         (table_source

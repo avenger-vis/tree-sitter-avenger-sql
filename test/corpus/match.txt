@@ -1,0 +1,305 @@
+========================================================================
+MATCH expression with bare types, struct patterns, guards, and ELSE
+========================================================================
+
+FROM t |> SELECT
+  MATCH x
+    WHEN A | B AS ab THEN 1
+    WHEN A | B | C THEN 2
+    WHEN A | Click { x, y AS v, foo: Ready, ... } WHERE v > 0 THEN v
+    WHEN A | INT64 AS y THEN y
+    WHEN A | b'foo' THEN 3
+    WHEN A | NULL THEN 4
+    WHEN A | _ THEN 5
+    WHEN -1 THEN 6
+    WHEN DATE '2024-01-01' THEN 7
+    WHEN INT64 THEN 8
+    WHEN (_ AS a, _ AS b) THEN a
+    WHEN _ AS other THEN 9
+    ELSE 0
+  END
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (match_expr
+            scrutinee: (path_expr
+              (path
+                (name_ref
+                  (identifier))))
+            (match_arm
+              pattern: (as_pattern
+                (or_pattern
+                  (type_pattern
+                    (named_type
+                      (name_ref
+                        (identifier))))
+                  (type_pattern
+                    (named_type
+                      (name_ref
+                        (identifier)))))
+                (name
+                  (identifier)))
+              result: (literal
+                (integer)))
+            (match_arm
+              pattern: (or_pattern
+                (type_pattern
+                  (named_type
+                    (name_ref
+                      (identifier))))
+                (type_pattern
+                  (named_type
+                    (name_ref
+                      (identifier))))
+                (type_pattern
+                  (named_type
+                    (name_ref
+                      (identifier)))))
+              result: (literal
+                (integer)))
+            (match_arm
+              pattern: (or_pattern
+                (type_pattern
+                  (named_type
+                    (name_ref
+                      (identifier))))
+                (struct_pattern
+                  (named_type
+                    (name_ref
+                      (identifier)))
+                  (struct_pattern_field
+                    (name
+                      (identifier)))
+                  (struct_pattern_field
+                    (name
+                      (identifier))
+                    (alias
+                      (name
+                        (identifier))))
+                  (struct_pattern_field
+                    (name
+                      (identifier))
+                    (type_pattern
+                      (named_type
+                        (name_ref
+                          (identifier)))))
+                  (pattern_rest)))
+              (match_guard
+                condition: (bin_expr
+                  lhs: (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))
+                  rhs: (literal
+                    (integer))))
+              result: (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))
+            (match_arm
+              pattern: (as_pattern
+                (or_pattern
+                  (type_pattern
+                    (named_type
+                      (name_ref
+                        (identifier))))
+                  (type_pattern
+                    (named_type
+                      (name_ref
+                        (identifier)))))
+                (name
+                  (identifier)))
+              result: (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))
+            (match_arm
+              pattern: (or_pattern
+                (type_pattern
+                  (named_type
+                    (name_ref
+                      (identifier))))
+                (literal_pattern
+                  (literal
+                    (bytes
+                      (string_content)))))
+              result: (literal
+                (integer)))
+            (match_arm
+              pattern: (or_pattern
+                (type_pattern
+                  (named_type
+                    (name_ref
+                      (identifier))))
+                (null_pattern))
+              result: (literal
+                (integer)))
+            (match_arm
+              pattern: (or_pattern
+                (type_pattern
+                  (named_type
+                    (name_ref
+                      (identifier))))
+                (wildcard_pattern))
+              result: (literal
+                (integer)))
+            (match_arm
+              pattern: (literal_pattern
+                (literal
+                  (integer)))
+              result: (literal
+                (integer)))
+            (match_arm
+              pattern: (literal_pattern
+                (typed_literal
+                  (string
+                    (string_content))))
+              result: (literal
+                (integer)))
+            (match_arm
+              pattern: (type_pattern
+                (named_type
+                  (name_ref
+                    (identifier))))
+              result: (literal
+                (integer)))
+            (match_arm
+              pattern: (tuple_pattern
+                (as_pattern
+                  (wildcard_pattern)
+                  (name
+                    (identifier)))
+                (as_pattern
+                  (wildcard_pattern)
+                  (name
+                    (identifier))))
+              result: (path_expr
+                (path
+                  (name_ref
+                    (identifier)))))
+            (match_arm
+              pattern: (as_pattern
+                (wildcard_pattern)
+                (name
+                  (identifier)))
+              result: (literal
+                (integer)))
+            (else_clause
+              (literal
+                (integer)))))))))
+
+========================================================================
+Pipe MATCH with guards, destructuring, and ELSE
+========================================================================
+
+FROM events
+|> MATCH ev
+  WHEN { kind: 'click', draft AS d, x, ... } WHERE x > 0 THEN (|> SELECT d)
+  WHEN _ THEN (|> SELECT 0)
+  ELSE (|> SELECT -1)
+END
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_match
+        scrutinee: (path_expr
+          (path
+            (name_ref
+              (identifier))))
+        (pipe_match_arm
+          pattern: (struct_pattern
+            (struct_pattern_field
+              (name
+                (identifier))
+              (literal_pattern
+                (literal
+                  (string
+                    (string_content)))))
+            (struct_pattern_field
+              (name
+                (identifier))
+              (alias
+                (name
+                  (identifier))))
+            (struct_pattern_field
+              (name
+                (identifier)))
+            (pattern_rest))
+          (match_guard
+            condition: (bin_expr
+              lhs: (path_expr
+                (path
+                  (name_ref
+                    (identifier))))
+              rhs: (literal
+                (integer))))
+          (subpipeline
+            (pipe_select
+              (select_item
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))
+        (pipe_match_arm
+          pattern: (wildcard_pattern)
+          (subpipeline
+            (pipe_select
+              (select_item
+                (literal
+                  (integer))))))
+        (if_else
+          (subpipeline
+            (pipe_select
+              (select_item
+                (prefix_expr
+                  (literal
+                    (integer)))))))))))
+
+========================================================================
+MATCH stays a contextual name when no WHEN follows
+========================================================================
+
+FROM t |> SELECT match m, match
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier))))
+          (alias
+            (name
+              (identifier))))
+        (select_item
+          (path_expr
+            (path
+              (name_ref
+                (identifier)))))))))
