@@ -395,3 +395,125 @@ CREATE TABLE FUNCTION step(src ANY TABLE, pos COLUMN<STRUCT<x FLOAT64, ...>> OF 
                           (identifier))
                         (literal
                           (integer))))))))))))))
+
+========================================================================
+Literal types, union types, and struct field defaults and options
+========================================================================
+
+CREATE TYPE Align AS 'left' | 'right';
+CREATE TYPE Shape AS Circle | Rect;
+CREATE TYPE Entry AS STRUCT<
+  kind 'ready',
+  n INT64 DEFAULT 1 OPTIONS (description = 'n'),
+  b INT64 DEFAULT -1
+>;
+CREATE TYPE Wrapped AS STRUCT<A | B>;
+FROM t |> SELECT CAST(x AS 'a' | 'b'), x IS 'a' | 'b'
+
+---
+
+(source_file
+  (script
+    (create_type_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (union_type
+        (literal_type
+          (string
+            (string_content)))
+        (literal_type
+          (string
+            (string_content)))))
+    (create_type_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (union_type
+        (named_type
+          (name_ref
+            (identifier)))
+        (named_type
+          (name_ref
+            (identifier)))))
+    (create_type_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (struct_type
+        (struct_field
+          (name
+            (identifier))
+          (literal_type
+            (string
+              (string_content))))
+        (struct_field
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))
+          default: (literal
+            (integer))
+          (options
+            (option_entry
+              (name
+                (identifier))
+              (literal
+                (string
+                  (string_content))))))
+        (struct_field
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier)))
+          default: (prefix_expr
+            (literal
+              (integer))))))
+    (create_type_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (struct_type
+        (struct_field
+          (union_type
+            (named_type
+              (name_ref
+                (identifier)))
+            (named_type
+              (name_ref
+                (identifier)))))))
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_select
+        (select_item
+          (cast_expr
+            (path_expr
+              (path
+                (name_ref
+                  (identifier))))
+            (union_type
+              (literal_type
+                (string
+                  (string_content)))
+              (literal_type
+                (string
+                  (string_content))))))
+        (select_item
+          (type_test_expr
+            (path_expr
+              (path
+                (name_ref
+                  (identifier))))
+            (union_type
+              (literal_type
+                (string
+                  (string_content)))
+              (literal_type
+                (string
+                  (string_content))))))))))

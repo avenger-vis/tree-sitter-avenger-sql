@@ -35,6 +35,7 @@ export default {
       $.pipe_recursive_union,
       $.pipe_if,
       $.pipe_case,
+      $.pipe_match,
       $.pipe_join,
       $.pipe_call,
       $.pipe_sample,
@@ -128,6 +129,26 @@ export default {
   pipe_case: $ => pipe(kw("CASE"), repeat1($.pipe_when), optional($.if_else), kw("END")),
 
   pipe_when: $ => seq(kw("WHEN"), field("condition", $._expr), kw("THEN"), $.subpipeline),
+
+  // `|> MATCH expr WHEN pattern [WHERE guard] THEN (subpipeline) ... [ELSE (subpipeline)] END`
+  pipe_match: $ =>
+    pipe(
+      kw("MATCH"),
+      field("scrutinee", $._expr),
+      repeat1($.pipe_match_arm),
+      optional($.if_else),
+      kw("END"),
+    ),
+
+  // `WHEN pattern [WHERE guard] THEN (subpipeline)`
+  pipe_match_arm: $ =>
+    seq(
+      kw("WHEN"),
+      field("pattern", $._pattern),
+      optional($.match_guard),
+      kw("THEN"),
+      $.subpipeline,
+    ),
 
   // `ELSEIF condition THEN (subpipeline)`
   if_else_if: $ => seq(kw("ELSEIF"), field("condition", $._expr), kw("THEN"), $.subpipeline),

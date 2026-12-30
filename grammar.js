@@ -6,6 +6,7 @@ import { caseInsensitive } from "./grammar/helpers.js";
 import { RESERVED } from "./grammar/keywords.js";
 import lexical from "./grammar/lexical.js";
 import matchRecognize from "./grammar/match_recognize.js";
+import patterns from "./grammar/patterns.js";
 import pipes from "./grammar/pipes.js";
 import queries from "./grammar/queries.js";
 import sources from "./grammar/sources.js";
@@ -63,6 +64,8 @@ export default grammar({
     [$.tvf_source],
     // `OUT` or `INOUT` at the start of a parameter is its mode, or its name when a type follows.
     [$.parameter, $._mode_name],
+    // `MATCH` starts a `MATCH ... WHEN ... END` expression, or is a name where no `WHEN` follows.
+    [$.match_expr, $.name_ref],
   ],
 
   supertypes: $ => [
@@ -78,6 +81,7 @@ export default grammar({
     $._join_condition,
     $._grouping_item,
     $._pattern_term,
+    $._pattern,
   ],
 
   rules: {
@@ -86,6 +90,7 @@ export default grammar({
     ...sources,
     ...pipes,
     ...matchRecognize,
+    ...patterns,
     ...expressions,
     ...types,
     ...lexical,

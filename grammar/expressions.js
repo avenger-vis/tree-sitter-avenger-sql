@@ -41,6 +41,7 @@ const NAME_KEYWORDS = [
   "PATTERN",
   "COLUMN",
   "COLUMNS",
+  "MATCH",
 ];
 
 const expressionName = $ =>
@@ -71,6 +72,7 @@ const EXPRESSIONS = [
   "in_expr",
   "like_expr",
   "case_expr",
+  "match_expr",
   "with_expr",
   "cast_expr",
   "extract_expr",
@@ -234,6 +236,26 @@ export default {
   // `CASE [value] WHEN ... THEN ... [ELSE ...] END`
   case_expr: $ =>
     seq(kw("CASE"), optional(field("operand", $._expr)), repeat($.when_clause), optional($.else_clause), kw("END")),
+
+  // `MATCH expr WHEN pattern [WHERE guard] THEN result ... [ELSE result] END`
+  match_expr: $ =>
+    seq(
+      kw("MATCH"),
+      field("scrutinee", $._expr),
+      repeat1($.match_arm),
+      optional($.else_clause),
+      kw("END"),
+    ),
+
+  // `WHEN pattern [WHERE guard] THEN result`
+  match_arm: $ =>
+    seq(
+      kw("WHEN"),
+      field("pattern", $._pattern),
+      optional($.match_guard),
+      kw("THEN"),
+      field("result", $._expr),
+    ),
 
   // `WHEN condition THEN result`
   when_clause: $ => seq(kw("WHEN"), field("condition", $._expr), kw("THEN"), field("result", $._expr)),

@@ -128,6 +128,9 @@
 (prefix_expr
   "-" @operator)
 
+(literal_pattern
+  "-" @operator)
+
 (quantifier
   "?" @operator)
 
@@ -147,6 +150,7 @@
   ";"
   "."
   (struct_rest)
+  (pattern_rest)
 ] @punctuation.delimiter
 
 ; The names that nodes define
@@ -180,6 +184,17 @@
 
 (pattern_definition
   (name) @variable)
+
+(as_pattern
+  (name) @variable)
+
+(wildcard_pattern) @variable
+
+(struct_pattern_field
+  (name) @property)
+
+(struct_pattern_field
+  ":" @punctuation.delimiter)
 
 (struct_type
   (struct_field
@@ -225,9 +240,9 @@
 (named_type (name_ref) @namespace ".")
 (named_type (name_ref) @type . (type_args))
 ((named_type (name_ref) @type.builtin . (type_params)? .)
-  (#match? @type.builtin "^([iI][nN][tT]64|[fF][lL][oO][aA][tT]64|[nN][uU][mM][eE][rR][iI][cC]|[dD][eE][cC][iI][mM][aA][lL]|[bB][iI][gG][nN][uU][mM][eE][rR][iI][cC]|[bB][iI][gG][dD][eE][cC][iI][mM][aA][lL]|[bB][oO][oO][lL]|[sS][tT][rR][iI][nN][gG]|[bB][yY][tT][eE][sS]|[dD][aA][tT][eE]|[tT][iI][mM][eE]|[dD][aA][tT][eE][tT][iI][mM][eE]|[tT][iI][mM][eE][sS][tT][aA][mM][pP]|[iI][nN][tT][eE][rR][vV][aA][lL]|[sS][eE][lL][eE][cC][tT][iI][oO][nN]|[jJ][sS][oO][nN])$"))
+  (#match? @type.builtin "^([iI][nN][tT]64|[fF][lL][oO][aA][tT]64|[nN][uU][mM][eE][rR][iI][cC]|[dD][eE][cC][iI][mM][aA][lL]|[bB][iI][gG][nN][uU][mM][eE][rR][iI][cC]|[bB][iI][gG][dD][eE][cC][iI][mM][aA][lL]|[bB][oO][oO][lL]|[sS][tT][rR][iI][nN][gG]|[bB][yY][tT][eE][sS]|[dD][aA][tT][eE]|[tT][iI][mM][eE]|[dD][aA][tT][eE][tT][iI][mM][eE]|[tT][iI][mM][eE][sS][tT][aA][mM][pP]|[iI][nN][tT][eE][rR][vV][aA][lL]|[sS][eE][lL][eE][cC][tT][iI][oO][nN]|[tT][oO][oO][lL][sS]|[jJ][sS][oO][nN])$"))
 ((named_type (name_ref) @type .)
-  (#not-match? @type "^([iI][nN][tT]64|[fF][lL][oO][aA][tT]64|[nN][uU][mM][eE][rR][iI][cC]|[dD][eE][cC][iI][mM][aA][lL]|[bB][iI][gG][nN][uU][mM][eE][rR][iI][cC]|[bB][iI][gG][dD][eE][cC][iI][mM][aA][lL]|[bB][oO][oO][lL]|[sS][tT][rR][iI][nN][gG]|[bB][yY][tT][eE][sS]|[dD][aA][tT][eE]|[tT][iI][mM][eE]|[dD][aA][tT][eE][tT][iI][mM][eE]|[tT][iI][mM][eE][sS][tT][aA][mM][pP]|[iI][nN][tT][eE][rR][vV][aA][lL]|[sS][eE][lL][eE][cC][tT][iI][oO][nN]|[jJ][sS][oO][nN])$"))
+  (#not-match? @type "^([iI][nN][tT]64|[fF][lL][oO][aA][tT]64|[nN][uU][mM][eE][rR][iI][cC]|[dD][eE][cC][iI][mM][aA][lL]|[bB][iI][gG][nN][uU][mM][eE][rR][iI][cC]|[bB][iI][gG][dD][eE][cC][iI][mM][aA][lL]|[bB][oO][oO][lL]|[sS][tT][rR][iI][nN][gG]|[bB][yY][tT][eE][sS]|[dD][aA][tT][eE]|[tT][iI][mM][eE]|[dD][aA][tT][eE][tT][iI][mM][eE]|[tT][iI][mM][eE][sS][tT][aA][mM][pP]|[iI][nN][tT][eE][rR][vV][aA][lL]|[sS][eE][lL][eE][cC][tT][iI][oO][nN]|[tT][oO][oO][lL][sS]|[jJ][sS][oO][nN])$"))
 
 (replacement_path (path (name_ref) @property))
 
@@ -416,6 +431,9 @@
   (lambda_arg (path_expr (path . (name_ref) @variable)))
   (like_expr (path_expr (path . (name_ref) @variable)))
   (limit_offset (path_expr (path . (name_ref) @variable)))
+  (match_arm (path_expr (path . (name_ref) @variable)))
+  (match_expr (path_expr (path . (name_ref) @variable)))
+  (match_guard (path_expr (path . (name_ref) @variable)))
   (measure (path_expr (path . (name_ref) @variable)))
   (named_arg (path_expr (path . (name_ref) @variable)))
   (on_condition (path_expr (path . (name_ref) @variable)))
@@ -427,6 +445,7 @@
   (pattern_definition (path_expr (path . (name_ref) @variable)))
   (pipe_if (path_expr (path . (name_ref) @variable)))
   (pipe_limit (path_expr (path . (name_ref) @variable)))
+  (pipe_match (path_expr (path . (name_ref) @variable)))
   (pipe_when (path_expr (path . (name_ref) @variable)))
   (pipe_where (path_expr (path . (name_ref) @variable)))
   (pivot_clause (path_expr (path . (name_ref) @variable)))
@@ -439,6 +458,7 @@
   (sample_size (path_expr (path . (name_ref) @variable)))
   (select_item (path_expr (path . (name_ref) @variable)))
   (set_stmt (path_expr (path . (name_ref) @variable)))
+  (struct_field (path_expr (path . (name_ref) @variable)))
   (subscript_expr (path_expr (path . (name_ref) @variable)))
   (time_zone (path_expr (path . (name_ref) @variable)))
   (tuple_expr (path_expr (path . (name_ref) @variable)))

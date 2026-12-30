@@ -98,6 +98,10 @@
         "named": true
       },
       {
+        "type": "match_expr",
+        "named": true
+      },
+      {
         "type": "param_expr",
         "named": true
       },
@@ -236,6 +240,44 @@
     ]
   },
   {
+    "type": "_pattern",
+    "named": true,
+    "subtypes": [
+      {
+        "type": "as_pattern",
+        "named": true
+      },
+      {
+        "type": "literal_pattern",
+        "named": true
+      },
+      {
+        "type": "null_pattern",
+        "named": true
+      },
+      {
+        "type": "or_pattern",
+        "named": true
+      },
+      {
+        "type": "struct_pattern",
+        "named": true
+      },
+      {
+        "type": "tuple_pattern",
+        "named": true
+      },
+      {
+        "type": "type_pattern",
+        "named": true
+      },
+      {
+        "type": "wildcard_pattern",
+        "named": true
+      }
+    ]
+  },
+  {
     "type": "_pattern_term",
     "named": true,
     "subtypes": [
@@ -295,6 +337,10 @@
       },
       {
         "type": "pipe_limit",
+        "named": true
+      },
+      {
+        "type": "pipe_match",
         "named": true
       },
       {
@@ -498,6 +544,10 @@
         "named": true
       },
       {
+        "type": "literal_type",
+        "named": true
+      },
+      {
         "type": "named_type",
         "named": true
       },
@@ -507,6 +557,10 @@
       },
       {
         "type": "struct_type",
+        "named": true
+      },
+      {
+        "type": "union_type",
         "named": true
       }
     ]
@@ -821,6 +875,49 @@
       "types": [
         {
           "type": "_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "as_pattern",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "literal_pattern",
+          "named": true
+        },
+        {
+          "type": "name",
+          "named": true
+        },
+        {
+          "type": "null_pattern",
+          "named": true
+        },
+        {
+          "type": "or_pattern",
+          "named": true
+        },
+        {
+          "type": "struct_pattern",
+          "named": true
+        },
+        {
+          "type": "tuple_pattern",
+          "named": true
+        },
+        {
+          "type": "type_pattern",
+          "named": true
+        },
+        {
+          "type": "wildcard_pattern",
           "named": true
         }
       ]
@@ -1154,6 +1251,10 @@
           },
           {
             "type": "literal",
+            "named": true
+          },
+          {
+            "type": "match_expr",
             "named": true
           },
           {
@@ -2152,6 +2253,10 @@
           "named": true
         },
         {
+          "type": "match_expr",
+          "named": true
+        },
+        {
           "type": "name_ref",
           "named": true
         },
@@ -2346,11 +2451,27 @@
       "required": true,
       "types": [
         {
-          "type": "_type",
+          "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "literal_type",
           "named": true
         },
         {
           "type": "name",
+          "named": true
+        },
+        {
+          "type": "named_type",
+          "named": true
+        },
+        {
+          "type": "range_type",
+          "named": true
+        },
+        {
+          "type": "struct_type",
           "named": true
         }
       ]
@@ -2949,6 +3070,40 @@
     }
   },
   {
+    "type": "literal_pattern",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "literal",
+          "named": true
+        },
+        {
+          "type": "typed_literal",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "literal_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "load_data_stmt",
     "named": true,
     "fields": {
@@ -2998,6 +3153,88 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "match_arm",
+    "named": true,
+    "fields": {
+      "pattern": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_pattern",
+            "named": true
+          }
+        ]
+      },
+      "result": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expr",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "match_guard",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "match_expr",
+    "named": true,
+    "fields": {
+      "scrutinee": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expr",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "else_clause",
+          "named": true
+        },
+        {
+          "type": "match_arm",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "match_guard",
+    "named": true,
+    "fields": {
+      "condition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expr",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -3381,6 +3618,11 @@
     }
   },
   {
+    "type": "null_pattern",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "null_treatment",
     "named": true,
     "fields": {}
@@ -3429,6 +3671,41 @@
       "types": [
         {
           "type": "option_entry",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "or_pattern",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "literal_pattern",
+          "named": true
+        },
+        {
+          "type": "null_pattern",
+          "named": true
+        },
+        {
+          "type": "struct_pattern",
+          "named": true
+        },
+        {
+          "type": "tuple_pattern",
+          "named": true
+        },
+        {
+          "type": "type_pattern",
+          "named": true
+        },
+        {
+          "type": "wildcard_pattern",
           "named": true
         }
       ]
@@ -3748,6 +4025,11 @@
     }
   },
   {
+    "type": "pattern_rest",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "pattern_sequence",
     "named": true,
     "fields": {},
@@ -3982,6 +4264,66 @@
       "types": [
         {
           "type": "limit_offset",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "pipe_match",
+    "named": true,
+    "fields": {
+      "scrutinee": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expr",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "if_else",
+          "named": true
+        },
+        {
+          "type": "pipe_match_arm",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "pipe_match_arm",
+    "named": true,
+    "fields": {
+      "pattern": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_pattern",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "match_guard",
+          "named": true
+        },
+        {
+          "type": "subpipeline",
           "named": true
         }
       ]
@@ -4871,7 +5213,18 @@
   {
     "type": "struct_field",
     "named": true,
-    "fields": {},
+    "fields": {
+      "default": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expr",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": true,
@@ -4883,9 +5236,64 @@
         {
           "type": "name",
           "named": true
+        },
+        {
+          "type": "options",
+          "named": true
         }
       ]
     }
+  },
+  {
+    "type": "struct_pattern",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "named_type",
+          "named": true
+        },
+        {
+          "type": "pattern_rest",
+          "named": true
+        },
+        {
+          "type": "struct_pattern_field",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "struct_pattern_field",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "_pattern",
+          "named": true
+        },
+        {
+          "type": "alias",
+          "named": true
+        },
+        {
+          "type": "name",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "struct_rest",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "struct_spread",
@@ -4896,11 +5304,27 @@
       "required": true,
       "types": [
         {
-          "type": "_type",
+          "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "literal_type",
           "named": true
         },
         {
           "type": "name_ref",
+          "named": true
+        },
+        {
+          "type": "named_type",
+          "named": true
+        },
+        {
+          "type": "range_type",
+          "named": true
+        },
+        {
+          "type": "struct_type",
           "named": true
         }
       ]
@@ -5096,6 +5520,21 @@
     }
   },
   {
+    "type": "tuple_pattern",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "_pattern",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "tvf_source",
     "named": true,
     "fields": {},
@@ -5149,6 +5588,33 @@
     }
   },
   {
+    "type": "type_pattern",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "named_type",
+          "named": true
+        },
+        {
+          "type": "range_type",
+          "named": true
+        },
+        {
+          "type": "struct_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "type_test_expr",
     "named": true,
     "fields": {},
@@ -5185,6 +5651,37 @@
         },
         {
           "type": "string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "union_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "literal_type",
+          "named": true
+        },
+        {
+          "type": "named_type",
+          "named": true
+        },
+        {
+          "type": "range_type",
+          "named": true
+        },
+        {
+          "type": "struct_type",
           "named": true
         }
       ]
@@ -5477,6 +5974,10 @@
           "named": true
         },
         {
+          "type": "match_expr",
+          "named": true
+        },
+        {
           "type": "param_expr",
           "named": true
         },
@@ -5720,6 +6221,10 @@
   },
   {
     "type": ".*",
+    "named": false
+  },
+  {
+    "type": "...",
     "named": false
   },
   {
@@ -6482,7 +6987,7 @@
     "named": true
   },
   {
-    "type": "struct_rest",
+    "type": "wildcard_pattern",
     "named": true
   },
   {
