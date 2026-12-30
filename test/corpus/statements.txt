@@ -1986,3 +1986,117 @@ CREATE PUBLIC MARK mark_datashade() BEGIN FROM one_row; END;
               (path
                 (name_ref
                   (identifier))))))))))
+
+========================================================================
+Bare COLUMNS selectors over GROUP ROWS
+========================================================================
+
+CREATE MARK m(x FLOAT64, detail COLUMNS DEFAULT []) BEGIN
+  FROM GROUP ROWS |> AGGREGATE mark_symbol(x => x, y => x, detail => detail);
+END;
+CREATE AGGREGATE FUNCTION f(x FLOAT64, vals COLUMNS<FLOAT64> DEFAULT [a, b]) AS (
+  (FROM GROUP ROWS |> SELECT COLUMNS(vals) |> LIMIT 1)
+);
+
+---
+
+(source_file
+  (script
+    (create_component_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (parameter
+          (name
+            (identifier))
+          (selector_type)
+          (array_expr)))
+      (component_body
+        (query
+          (from_clause
+            (group_rows_source))
+          (pipe_aggregate
+            (aggregate_item
+              (call_expr
+                (path
+                  (name_ref
+                    (identifier)))
+                (arg_list
+                  (named_arg
+                    name: (name_ref
+                      (identifier))
+                    value: (path_expr
+                      (path
+                        (name_ref
+                          (identifier)))))
+                  (named_arg
+                    name: (name_ref
+                      (identifier))
+                    value: (path_expr
+                      (path
+                        (name_ref
+                          (identifier)))))
+                  (named_arg
+                    name: (name_ref
+                      (identifier))
+                    value: (path_expr
+                      (path
+                        (name_ref
+                          (identifier))))))))))))
+    (create_function_stmt
+      name: (path
+        (name_ref
+          (identifier)))
+      (param_list
+        (parameter
+          (name
+            (identifier))
+          (named_type
+            (name_ref
+              (identifier))))
+        (parameter
+          (name
+            (identifier))
+          (selector_type
+            (named_type
+              (name_ref
+                (identifier))))
+          (array_expr
+            (path_expr
+              (path
+                (name_ref
+                  (identifier))))
+            (path_expr
+              (path
+                (name_ref
+                  (identifier)))))))
+      (function_body
+        (query
+          (paren_query
+            (query
+              (paren_query
+                (query
+                  (from_clause
+                    (group_rows_source))
+                  (pipe_select
+                    (select_item
+                      (call_expr
+                        (path
+                          (name_ref
+                            (identifier)))
+                        (arg_list
+                          (arg
+                            (path_expr
+                              (path
+                                (name_ref
+                                  (identifier)))))))))
+                  (pipe_limit
+                    count: (literal
+                      (integer))))))))))))
