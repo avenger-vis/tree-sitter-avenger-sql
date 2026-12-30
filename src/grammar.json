@@ -3875,17 +3875,30 @@
             ]
           },
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[oO][fF]"
-            },
-            "named": false,
-            "value": "OF"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "name_ref"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[oO][fF]"
+                    },
+                    "named": false,
+                    "value": "OF"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "name_ref"
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }

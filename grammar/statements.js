@@ -328,7 +328,7 @@ export default {
   column_name: $ => prec(1, seq(kw("COLUMN"), "(", $.name_ref, ")")),
   columns_ref: $ => prec(1, seq(kw("COLUMNS"), "(", $.name_ref, ")")),
   selector_type: $ =>
-    prec(1, seq(choice(kw("COLUMN"), kw("COLUMNS")), optional(seq("<", $._type, ">")), kw("OF"), $.name_ref)),
+    prec(1, seq(choice(kw("COLUMN"), kw("COLUMNS")), optional(seq("<", $._type, ">")), optional(seq(kw("OF"), $.name_ref)))),
   output_name_type: _ => prec(1, seq(kw("COLUMN"), kw("NAME"))),
   js_language: _ => seq(kw("LANGUAGE"), kw("JS")),
   wasm_language: _ => seq(kw("LANGUAGE"), kw("WASM")),
