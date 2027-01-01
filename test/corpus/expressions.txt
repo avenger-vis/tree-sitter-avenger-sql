@@ -1895,3 +1895,315 @@ FROM t |> SELECT f(a => x, b => (x), c => (x, y), range => x -> x, select => (x,
                   (path
                     (name_ref
                       (identifier))))))))))))
+
+========================================================================
+Inline GROUP BY modifiers of aggregate and mark calls
+========================================================================
+
+FROM t |> AGGREGATE
+  COUNT(* GROUP BY ()),
+  SUM(x GROUP BY a),
+  SUM(x GROUP BY a, b,),
+  AVG(x GROUP BY ALL),
+  AVG(x GROUP BY ALL EXCEPT (a)),
+  AVG(DISTINCT x IGNORE NULLS WHERE flag HAVING MAX y GROUP BY ALL EXCEPT (a, b,) ORDER BY z DESC LIMIT 3),
+  AGG(m WHERE flag GROUP BY ()),
+  mark_bar(x => species, y => COUNT(*) GROUP BY ())
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_aggregate
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (star_arg)
+              (call_group_by))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (call_group_by
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (call_group_by
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier))))))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (call_group_by))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (call_group_by
+                (call_group_by_except
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier)))))))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (null_treatment)
+              (call_where
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (having_clause
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (call_group_by
+                (call_group_by_except
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))))
+              (order_by
+                (order_key
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))))
+              (call_limit
+                (literal
+                  (integer))))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (call_where
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (call_group_by))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (call_expr
+                  (path
+                    (name_ref
+                      (identifier)))
+                  (arg_list
+                    (star_arg))))
+              (call_group_by))))))))
+
+========================================================================
+Inline GROUP BY disambiguation and mark scopes
+========================================================================
+
+FROM t |> AGGREGATE
+  f(group => 1),
+  f(group => 1 GROUP BY ()),
+  SUM(x GROUP BY (a)),
+  SUM(x GROUP BY (a, b)),
+  mark_bar(x => species, y => AVG(v GROUP BY panel) + AVG(v GROUP BY ALL EXCEPT (series)))
+
+---
+
+(source_file
+  (script
+    (query
+      (from_clause
+        (table_source
+          (path
+            (name_ref
+              (identifier)))))
+      (pipe_aggregate
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (literal
+                  (integer))))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (literal
+                  (integer)))
+              (call_group_by))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (call_group_by
+                (paren_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier)))))))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (arg
+                (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (call_group_by
+                (tuple_expr
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier))))
+                  (path_expr
+                    (path
+                      (name_ref
+                        (identifier)))))))))
+        (aggregate_item
+          (call_expr
+            (path
+              (name_ref
+                (identifier)))
+            (arg_list
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (path_expr
+                  (path
+                    (name_ref
+                      (identifier)))))
+              (named_arg
+                name: (name_ref
+                  (identifier))
+                value: (bin_expr
+                  lhs: (call_expr
+                    (path
+                      (name_ref
+                        (identifier)))
+                    (arg_list
+                      (arg
+                        (path_expr
+                          (path
+                            (name_ref
+                              (identifier)))))
+                      (call_group_by
+                        (path_expr
+                          (path
+                            (name_ref
+                              (identifier)))))))
+                  rhs: (call_expr
+                    (path
+                      (name_ref
+                        (identifier)))
+                    (arg_list
+                      (arg
+                        (path_expr
+                          (path
+                            (name_ref
+                              (identifier)))))
+                      (call_group_by
+                        (call_group_by_except
+                          (path_expr
+                            (path
+                              (name_ref
+                                (identifier)))))))))))))))))

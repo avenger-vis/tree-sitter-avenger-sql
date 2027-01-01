@@ -351,7 +351,7 @@ export default {
   _bare_call_name: $ => choice(...BARE_CALLS.map(word => kwAsName($, word))),
 
   // `([DISTINCT] arguments [{IGNORE | RESPECT} NULLS] [WHERE condition] [HAVING {MAX | MIN} x]
-  // [ORDER BY ...] [LIMIT n])` of a call, or the arguments of a table function call.
+  // [GROUP BY ...] [ORDER BY ...] [LIMIT n])` of a call, or the arguments of a table function call.
   arg_list: $ =>
     seq(
       "(",
@@ -360,6 +360,7 @@ export default {
       optional($.null_treatment),
       optional($.call_where),
       optional($.having_clause),
+      optional($.call_group_by),
       optional($.order_by),
       optional($.call_limit),
       ")",
@@ -409,6 +410,22 @@ export default {
 
   // `HAVING {MAX | MIN} expression` of an aggregate call.
   having_clause: $ => seq(kw("HAVING"), choice(kw("MAX"), kw("MIN")), $._expr),
+
+  // `GROUP BY ()`, `GROUP BY ALL [EXCEPT (key, ...)]`, or `GROUP BY key, ...` of an aggregate
+  // or mark call.
+  call_group_by: $ =>
+    seq(
+      kw("GROUP"),
+      kw("BY"),
+      choice(
+        seq("(", ")"),
+        seq(kw("ALL"), optional($.call_group_by_except)),
+        commaSep1($._expr),
+      ),
+    ),
+
+  // `EXCEPT (key, ...)` of a call's `GROUP BY ALL`.
+  call_group_by_except: $ => seq(kw("EXCEPT"), "(", commaSep1($._expr), ")"),
 
   // `LIMIT n` of an aggregate call.
   call_limit: $ => seq(kw("LIMIT"), $._expr),
