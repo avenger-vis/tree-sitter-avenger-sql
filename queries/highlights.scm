@@ -406,6 +406,8 @@
   (between_expr (path_expr (path . (name_ref) @variable)))
   (bin_expr (path_expr (path . (name_ref) @variable)))
   (braced_field (path_expr (path . (name_ref) @variable)))
+  (call_group_by (path_expr (path . (name_ref) @variable)))
+  (call_group_by_except (path_expr (path . (name_ref) @variable)))
   (call_limit (path_expr (path . (name_ref) @variable)))
   (call_where (path_expr (path . (name_ref) @variable)))
   (case_expr (path_expr (path . (name_ref) @variable)))
